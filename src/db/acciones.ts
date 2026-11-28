@@ -2,14 +2,14 @@ import { inicioDeHoy } from '../lib/fechas'
 import { tocaLavar, type ConfigLavado } from '../logic/lavado'
 import { db, type Categoria, type Estado, type Ocasion } from './schema'
 
-/** Tipos de prenda que van a la ropa sucia después del gym. */
-const SE_LAVA: Categoria[] = ['superior', 'inferior', 'enterizo']
+/** Tipos de prenda que van a la ropa sucia al usarlos (zapatos, abrigos y accesorios no). */
+const SE_LAVA: Categoria[] = ['superior', 'inferior', 'enterizo', 'bano', 'pijama']
 
 const masTarde = (a: Date | undefined, b: Date) => (a && a > b ? a : b)
 
 /**
  * "Me lo pongo": guarda el uso y actualiza los contadores de cada prenda (y del outfit, si es uno guardado).
- * Con `fecha` de un día anterior queda como registro del pasado: no manda nada a lavar
+ * La ropa usada queda "para lavar" hasta el día de lavado. Con `fecha` de un día anterior queda como registro del pasado: no manda nada a lavar
  * y no pisa un `ultimoUso` más reciente.
  */
 export async function registrarUso({ ocasion, prendaIds, outfitId, fecha }: { ocasion: Ocasion; prendaIds: number[]; outfitId?: number; fecha?: Date }) {
@@ -18,7 +18,7 @@ export async function registrarUso({ ocasion, prendaIds, outfitId, fecha }: { oc
   await db.transaction('rw', db.prendas, db.outfits, db.usos, async () => {
     const prendas = (await db.prendas.bulkGet(prendaIds)).filter((p) => p !== undefined)
     const marcadasLavar =
-      ocasion === 'gym' && !esPasado ? prendas.filter((p) => p.estado === 'limpia' && SE_LAVA.includes(p.categoria)).map((p) => p.id) : []
+      !esPasado ? prendas.filter((p) => p.estado === 'limpia' && SE_LAVA.includes(p.categoria)).map((p) => p.id) : []
     await db.usos.add({ fecha: cuando, ocasion, outfitId, prendaIds: prendas.map((p) => p.id), marcadasLavar })
     const outfit = outfitId !== undefined ? await db.outfits.get(outfitId) : undefined
     if (outfit) await db.outfits.update(outfit.id, { usos: outfit.usos + 1, ultimoUso: masTarde(outfit.ultimoUso, cuando) })
