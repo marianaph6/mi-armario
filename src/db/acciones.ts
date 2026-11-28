@@ -1,4 +1,5 @@
 import { inicioDeHoy } from '../lib/fechas'
+import { tocaLavar, type ConfigLavado } from '../logic/lavado'
 import { db, type Categoria, type Estado, type Ocasion } from './schema'
 
 /** Tipos de prenda que van a la ropa sucia después del gym. */
@@ -85,4 +86,29 @@ export async function cambiarEstado(ids: number[], estado: Estado) {
 export async function marcarTodoLimpio() {
   const ids = (await db.prendas.where('estado').equals('lavar').primaryKeys()) as number[]
   await cambiarEstado(ids, 'limpia')
+}
+
+// --- Día de lavado ---
+
+const CLAVE_LAVADO = 'lavado'
+
+export async function leerLavado(): Promise<ConfigLavado> {
+  return ((await db.meta.get(CLAVE_LAVADO))?.valor as ConfigLavado | undefined) ?? { dias: [], ultimo: Date.now() }
+}
+
+/** Guarda los días; cuenta desde ahora para no lavar de golpe al configurarlo. */
+export async function guardarDiasLavado(dias: number[]) {
+  await db.meta.put({ clave: CLAVE_LAVADO, valor: { dias, ultimo: Date.now() } satisfies ConfigLavado })
+}
+
+/** Si ya llegó un día de lavado, la ropa "para lavar" vuelve a estar limpia. Devuelve cuántas prendas lavó. */
+export async function revisarLavado(): Promise<number> {
+  return db.transaction('rw', db.meta, db.prendas, async () => {
+    const config = await leerLavado()
+    if (!tocaLavar(config)) return 0
+    const ids = (await db.prendas.where('estado').equals('lavar').primaryKeys()) as number[]
+    for (const id of ids) await db.prendas.update(id, { estado: 'limpia' })
+    await db.meta.put({ clave: CLAVE_LAVADO, valor: { ...config, ultimo: Date.now() } satisfies ConfigLavado })
+    return ids.length
+  })
 }

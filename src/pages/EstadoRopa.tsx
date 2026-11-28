@@ -2,11 +2,13 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { FotoPrenda } from '../components/FotoPrenda'
-import { cambiarEstado, eliminarPrendas } from '../db/acciones'
+import { Chips } from '../components/Chips'
+import { cambiarEstado, eliminarPrendas, guardarDiasLavado, leerLavado } from '../db/acciones'
 import { db, type Estado, type Prenda } from '../db/schema'
 import { haceCuanto } from '../lib/fechas'
 import { ESTADOS, categoriaDe, estadoDe } from '../logic/catalogo'
 import { olvidadas } from '../logic/estado'
+import { DIAS_SEMANA, proximoLavado } from '../logic/lavado'
 
 const nombreDe = (p: Prenda) => p.nombre || p.subtipo || categoriaDe(p.categoria).label
 
@@ -47,7 +49,13 @@ const ACCIONES: Partial<Record<Estado, { una: string; todas: string; confirmar?:
 
 export function EstadoRopa() {
   const prendas = useLiveQuery(() => db.prendas.orderBy('creada').reverse().toArray(), [])
-  if (!prendas) return null
+  const lavado = useLiveQuery(leerLavado, [])
+  if (!prendas || !lavado) return null
+
+  const diasLavado = lavado.dias.map(String)
+  const proximo = proximoLavado(lavado.dias)
+  const cambiarDia = (id: string) =>
+    guardarDiasLavado((diasLavado.includes(id) ? diasLavado.filter((d) => d !== id) : [...diasLavado, id]).map(Number))
 
   const total = prendas.length
   const porEstado = (e: Estado) => prendas.filter((p) => p.estado === e)
@@ -95,6 +103,16 @@ export function EstadoRopa() {
           </ul>
         </>
       )}
+
+      <section className="mt-6 rounded-2xl border border-linea bg-papel p-4">
+        <h2 className="font-semibold">🧺 Día de lavado</h2>
+        <p className="mt-0.5 mb-3 text-sm text-suave">
+          {proximo
+            ? `Ese día, lo que está para lavar vuelve a limpio solo. Próximo: ${proximo.toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' })}.`
+            : '¿Qué día lavas la ropa? Ese día, lo que está para lavar vuelve a limpio solo.'}
+        </p>
+        <Chips opciones={DIAS_SEMANA} seleccion={diasLavado} onToggle={cambiarDia} tamano="sm" />
+      </section>
 
       {ESTADOS.filter((e) => e.id !== 'limpia').map((e) => {
         const lista = porEstado(e.id)

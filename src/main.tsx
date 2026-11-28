@@ -5,6 +5,7 @@ import './index.css'
 import App from './App.tsx'
 import { supabase } from './lib/supabase'
 import { iniciarSync } from './sync/sincronizacion'
+import { revisarLavado } from './db/acciones'
 
 // Pide al navegador que no borre los datos guardados (fotos y prendas).
 navigator.storage?.persist?.().catch(() => {})
@@ -24,6 +25,10 @@ async function leerEnlaceDeCorreo() {
 }
 
 iniciarSync()
+
+// Día de lavado: la app no corre en segundo plano, así que revisa al abrirla y al volver a ella.
+revisarLavado().catch(() => {})
+document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && revisarLavado().catch(() => {}))
 
 leerEnlaceDeCorreo().finally(() =>
   createRoot(document.getElementById('root')!).render(
