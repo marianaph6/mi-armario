@@ -8,21 +8,38 @@ import { db, type Ocasion, type RegistroUso } from '../db/schema'
 import { prendasDe, usePrendasPorId } from '../lib/usePrendas'
 import { OCASIONES, categoriaDe, ocasionDe } from '../logic/catalogo'
 
+// fechas en formato AAAA-MM-DD (el del input de fecha), en hora local
+const aISO = (f: Date) => f.toLocaleDateString('sv')
+const haceDias = (n: number) => new Date(Date.now() - n * 86_400_000)
+
+type Periodo = 'todo' | '7' | '30' | 'mes' | 'fechas'
+const PERIODOS: { id: Periodo; label: string; desde?: () => string }[] = [
+  { id: 'todo', label: 'Todo' },
+  { id: '7', label: '7 días', desde: () => aISO(haceDias(6)) },
+  { id: '30', label: '30 días', desde: () => aISO(haceDias(29)) },
+  { id: 'mes', label: 'Este mes', desde: () => aISO(new Date()).slice(0, 8) + '01' },
+  { id: 'fechas', label: 'Elegir fechas' },
+]
+
+const campoFecha =
+  'h-10 w-full min-w-0 appearance-none rounded-full border border-linea bg-papel px-3 text-center text-sm text-tinta [&::-webkit-date-and-time-value]:text-center'
+
 /** Todo lo que te pusiste, día por día, del más reciente al más antiguo. */
 export function Historial() {
   const porId = usePrendasPorId()
   const usos = useLiveQuery(() => db.usos.orderBy('fecha').reverse().toArray(), [])
-  const [desde, setDesde] = useState('')
-  const [hasta, setHasta] = useState('')
+  const [periodo, setPeriodo] = useState<Periodo>('todo')
+  const [desdeElegido, setDesde] = useState(() => aISO(haceDias(30)))
+  const [hasta, setHasta] = useState(() => aISO(new Date()))
   const [ocasiones, setOcasiones] = useState<Ocasion[]>([])
 
-  // fechas del input en formato AAAA-MM-DD, comparadas en hora local
-  const aISO = (f: Date) => f.toLocaleDateString('sv')
+  const desde = periodo === 'fechas' ? desdeElegido : PERIODOS.find((p) => p.id === periodo)!.desde?.() ?? ''
+  const hastaFiltro = periodo === 'fechas' ? hasta : ''
   const filtrados = (usos ?? []).filter(
-    (u) => (!desde || aISO(u.fecha) >= desde) && (!hasta || aISO(u.fecha) <= hasta) && (ocasiones.length === 0 || ocasiones.includes(u.ocasion)),
+    (u) => (!desde || aISO(u.fecha) >= desde) && (!hastaFiltro || aISO(u.fecha) <= hastaFiltro) && (ocasiones.length === 0 || ocasiones.includes(u.ocasion)),
   )
   const usadas = OCASIONES.filter((o) => usos?.some((u) => u.ocasion === o.id))
-  const hayFiltro = desde || hasta || ocasiones.length > 0
+  const hayFiltro = periodo !== 'todo' || ocasiones.length > 0
 
   const dias: { dia: string; usos: RegistroUso[] }[] = []
   for (const u of filtrados) {
@@ -47,17 +64,17 @@ export function Historial() {
       </Link>
 
       {usos && usos.length > 0 && (
-        <section className="mb-5 space-y-3" aria-label="Filtros">
-          <div className="flex gap-2">
-            <label className="flex-1 text-sm text-suave">
-              Desde
-              <input type="date" value={desde} max={hasta || undefined} onChange={(e) => setDesde(e.target.value)} className="mt-1 block w-full rounded-xl border border-linea bg-papel px-3 py-2 text-tinta" />
-            </label>
-            <label className="flex-1 text-sm text-suave">
-              Hasta
-              <input type="date" value={hasta} min={desde || undefined} onChange={(e) => setHasta(e.target.value)} className="mt-1 block w-full rounded-xl border border-linea bg-papel px-3 py-2 text-tinta" />
-            </label>
-          </div>
+        <section className="mb-5 space-y-2.5" aria-label="Filtros">
+          <Chips opciones={PERIODOS} seleccion={[periodo]} onToggle={setPeriodo} enFila tamano="sm" />
+          {periodo === 'fechas' && (
+            <div className="flex items-center gap-2">
+              <input type="date" aria-label="Desde" value={desdeElegido} max={hasta} onChange={(e) => e.target.value && setDesde(e.target.value)} className={campoFecha} />
+              <span className="shrink-0 text-suave" aria-hidden>
+                –
+              </span>
+              <input type="date" aria-label="Hasta" value={hasta} min={desdeElegido} onChange={(e) => e.target.value && setHasta(e.target.value)} className={campoFecha} />
+            </div>
+          )}
           {usadas.length > 1 && (
             <Chips
               opciones={usadas}
@@ -70,7 +87,7 @@ export function Historial() {
           {hayFiltro && (
             <p className="flex items-center justify-between text-sm text-suave">
               {filtrados.length} {filtrados.length === 1 ? 'registro' : 'registros'}
-              <button type="button" onClick={() => (setDesde(''), setHasta(''), setOcasiones([]))} className="py-1 font-semibold text-acento">
+              <button type="button" onClick={() => (setPeriodo('todo'), setOcasiones([]))} className="py-1 font-semibold text-acento">
                 Quitar filtros
               </button>
             </p>
