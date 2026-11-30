@@ -1,9 +1,10 @@
 import { COLORES } from '../logic/catalogo'
 
-export function Colores({ seleccion, onToggle }: { seleccion: readonly string[]; onToggle: (id: string) => void }) {
+/** `ids`: mostrar solo esos colores (por ejemplo, los que hay en el clóset, para filtrar). */
+export function Colores({ seleccion, onToggle, ids }: { seleccion: readonly string[]; onToggle: (id: string) => void; ids?: readonly string[] }) {
   return (
     <div className="flex flex-wrap gap-2.5">
-      {COLORES.map((c) => {
+      {COLORES.filter((c) => !ids || ids.includes(c.id)).map((c) => {
         const activo = seleccion.includes(c.id)
         return (
           <button
