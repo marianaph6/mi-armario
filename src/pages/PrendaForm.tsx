@@ -83,7 +83,7 @@ export function PrendaForm() {
     }
   }
 
-  const falta = !fotos ? 'Agrega una foto' : !categoria ? 'Elige el tipo de prenda' : ocasiones.length === 0 ? 'Elige al menos una ocasión' : null
+  const falta = !fotos ? 'Agrega una foto' : !categoria ? 'Elige el tipo de prenda' : ocasiones.length === 0 ? 'Elige al menos una ocasión' : colores.length === 0 ? 'Elige el color' : null
 
   async function guardar(yOtra: boolean) {
     if (!fotos || !categoria || falta) return
@@ -192,7 +192,7 @@ export function PrendaForm() {
           <Chips opciones={OCASIONES} seleccion={ocasiones} onToggle={(o) => setOcasiones(alternar(ocasiones, o))} />
         </Campo>
 
-        <Campo titulo="Color" ayuda="opcional, uno o dos">
+        <Campo titulo="Color" ayuda="uno o dos">
           <Colores seleccion={colores} onToggle={(c) => setColores(alternar(colores, c))} />
           {colores.length > 0 && (
             <p className="mt-2 text-sm text-suave">{colores.map((c) => COLORES.find((x) => x.id === c)?.label).join(' · ')}</p>

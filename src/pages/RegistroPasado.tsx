@@ -3,15 +3,17 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Chips } from '../components/Chips'
 import { Collage } from '../components/Collage'
+import { Colores } from '../components/Colores'
 import { SelectorPrendas } from '../components/SelectorPrendas'
 import { registrarUso } from '../db/acciones'
-import { db, type Ocasion } from '../db/schema'
+import { db, type Categoria, type Ocasion } from '../db/schema'
 import { inicioDeHoy } from '../lib/fechas'
 import { prendasDe } from '../lib/usePrendas'
-import { OCASIONES } from '../logic/catalogo'
+import { CATEGORIAS, OCASIONES } from '../logic/catalogo'
 
 /** 'AAAA-MM-DD' en hora local, el formato de <input type="date">. */
 const aTexto = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+const OPC_CATEGORIA = [{ id: 'todas' as const, label: 'Todo' }, ...CATEGORIAS]
 const mismas = (a: number[], b: number[]) => a.length === b.length && a.every((x) => b.includes(x))
 
 export function RegistroPasado() {
@@ -27,8 +29,15 @@ export function RegistroPasado() {
   const [outfitId, setOutfitId] = useState<number>()
   const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState<string>()
+  const [cat, setCat] = useState<Categoria | 'todas'>('todas')
+  const [color, setColor] = useState<string>()
 
   if (!prendas || !outfits) return null
+
+  // solo se ofrecen filtros de tipos y colores que existen en el clóset
+  const categorias = OPC_CATEGORIA.filter((c) => c.id === 'todas' || prendas.some((p) => p.categoria === c.id))
+  const colores = [...new Set(prendas.flatMap((p) => p.colores))]
+  const visibles = prendas.filter((p) => (cat === 'todas' || p.categoria === cat) && (!color || p.colores.includes(color)))
 
   const porId = new Map(prendas.map((p) => [p.id, p]))
   const guardados = outfits.filter((o) => o.ocasion === ocasion)
@@ -115,7 +124,15 @@ export function RegistroPasado() {
         ) : (
           <>
             <p className="text-sm text-suave">{seleccion.length === 0 ? 'Toca las prendas que usaste:' : `${seleccion.length} prendas elegidas`}</p>
-            <SelectorPrendas prendas={prendas} seleccion={seleccion} alternar={alternar} />
+            <div className="space-y-2.5">
+              <Chips opciones={categorias} seleccion={[cat]} onToggle={setCat} enFila tamano="sm" />
+              {colores.length > 1 && <Colores ids={colores} seleccion={color ? [color] : []} onToggle={(c) => setColor(color === c ? undefined : c)} />}
+            </div>
+            {visibles.length === 0 ? (
+              <p className="py-6 text-center text-suave">No hay prendas con esos filtros.</p>
+            ) : (
+              <SelectorPrendas prendas={visibles} seleccion={seleccion} alternar={alternar} />
+            )}
           </>
         )}
       </div>
