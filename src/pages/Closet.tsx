@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Chips } from '../components/Chips'
 import { FotoPrenda } from '../components/FotoPrenda'
+import { contadorDias } from '../lib/fechas'
 import { db, type Categoria, type Ocasion, type Prenda } from '../db/schema'
 import { CATEGORIAS, ESTADOS, OCASIONES, activa, categoriaDe, estadoDe } from '../logic/catalogo'
 
@@ -109,6 +110,12 @@ export function Closet() {
                         alt={p.nombre || p.subtipo || categoriaDe(p.categoria).label}
                         className="aspect-[3/4] rounded-xl"
                       />
+                      <span
+                        className="absolute bottom-1.5 left-1.5 rounded-full bg-papel/90 px-1.5 py-0.5 text-[11px] leading-tight font-medium text-tinta"
+                        aria-label={p.ultimoUso ? `Usada hace ${contadorDias(p.ultimoUso)}` : 'Sin usar'}
+                      >
+                        {contadorDias(p.ultimoUso)}
+                      </span>
                       {p.estado !== 'limpia' && (
                         <span className="absolute top-1.5 right-1.5 rounded-full bg-papel/90 px-1.5 py-0.5 text-xs" aria-label={e.label} title={e.label}>
                           {e.emoji}
