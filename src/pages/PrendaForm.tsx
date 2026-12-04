@@ -5,6 +5,7 @@ import { Colores } from '../components/Colores'
 import { useObjectUrl } from '../lib/useObjectUrl'
 import { db, type Categoria, type Clima, type Estado, type Ocasion } from '../db/schema'
 import { eliminarPrenda } from '../db/acciones'
+import { contadorDias } from '../lib/fechas'
 import { prepararFoto } from '../lib/imagen'
 import { CATEGORIAS, CLIMAS, COLORES, ESTADOS, OCASIONES } from '../logic/catalogo'
 
@@ -43,6 +44,7 @@ export function PrendaForm() {
   const [nombre, setNombre] = useState('')
   const [notas, setNotas] = useState('')
   const [aviso, setAviso] = useState<string>()
+  const [uso, setUso] = useState<{ usos: number; ultimoUso?: Date }>()
 
   const vista = useObjectUrl(fotos?.foto)
 
@@ -61,6 +63,7 @@ export function PrendaForm() {
       setEstado(p.estado)
       setNombre(p.nombre ?? '')
       setNotas(p.notas ?? '')
+      setUso({ usos: p.usos, ultimoUso: p.ultimoUso })
       setCargando(false)
     })
     return () => {
@@ -166,6 +169,18 @@ export function PrendaForm() {
           )}
           {procesando && vista && <span className="absolute inset-0 flex items-center justify-center bg-papel/70 text-sm">Preparando foto…</span>}
         </button>
+
+        {uso && (
+          <p className="-mt-3 text-center text-sm text-suave">
+            {uso.ultimoUso ? (
+              <>
+                Usada <span className="font-semibold text-tinta">{contadorDias(uso.ultimoUso) === 'hoy' ? 'hoy' : `hace ${contadorDias(uso.ultimoUso)}`}</span> · {uso.usos} {uso.usos === 1 ? 'vez' : 'veces'}
+              </>
+            ) : (
+              'Todavía no la has usado'
+            )}
+          </p>
+        )}
 
         <Campo titulo="Tipo">
           <Chips
