@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Categoria, Ocasion, Outfit, RegistroUso } from '../db/schema'
-import { queFalta, sugerir, type PrendaLogica } from './sugerir'
+import { armonia, queFalta, sugerir, type PrendaLogica } from './sugerir'
 
 const AHORA = new Date(2026, 10, 16, 9, 0)
 const hace = (dias: number) => new Date(AHORA.getTime() - dias * 86_400_000)
@@ -134,5 +134,54 @@ describe('sugerir', () => {
     // fuera de la playa no se usa como base
     expect(sugerir({ ...base, ocasion: 'salida', prendas: [prenda('bano', { ocasiones: ['salida'] })] })).toEqual([])
   })
+
+  it('en salidas suma capas y dos accesorios de distinto tipo', () => {
+    const o = { ocasiones: ['salida' as Ocasion] }
+    const chaqueta = prenda('abrigo', { ...o, subtipo: 'Chaqueta' })
+    const bolsos = [prenda('accesorio', { ...o, subtipo: 'Bolso' }), prenda('accesorio', { ...o, subtipo: 'Bolso' })]
+    const aretes = prenda('accesorio', { ...o, subtipo: 'Aretes' })
+    const prendas = [prenda('superior', o), prenda('superior', o), prenda('inferior', o), prenda('calzado', o), chaqueta, ...bolsos, aretes]
+    const r = sugerir({ ...base, ocasion: 'salida', prendas })
+    expect(r.some((s) => s.prendaIds.includes(chaqueta.id))).toBe(true)
+    expect(r.some((s) => !s.prendaIds.includes(chaqueta.id))).toBe(true)
+    for (const s of r) {
+      const acc = s.prendaIds.filter((id) => prendas.find((p) => p.id === id)!.categoria === 'accesorio')
+      expect(acc).toHaveLength(2)
+      expect(acc).toContain(aretes.id)
+    }
+    // en el gym no hay capas ni accesorios
+    expect(sugerir({ ...base, prendas: [prenda('superior'), prenda('inferior'), prenda('abrigo'), prenda('accesorio')] })[0].prendaIds).toHaveLength(2)
+  })
+
+  it('no mezcla lo deportivo con lo formal', () => {
+    const o = { ocasiones: ['salida' as Ocasion] }
+    const leggings = prenda('inferior', { ...o, subtipo: 'Leggings' })
+    const pantalon = prenda('inferior', { ...o, subtipo: 'Pantalón de vestir', usos: 3, ultimoUso: hace(2) })
+    const r = sugerir({ ...base, ocasion: 'salida', prendas: [prenda('superior', o), leggings, pantalon, prenda('calzado', { ...o, subtipo: 'Tacones' })] })
+    expect(r[0].prendaIds).toContain(pantalon.id)
+  })
+
+  it('en la playa la salida de baño va encima, no sola', () => {
+    const o = { ocasiones: ['playa' as Ocasion] }
+    const salida = prenda('bano', { ...o, subtipo: 'Salida de baño' })
+    expect(sugerir({ ...base, ocasion: 'playa', prendas: [salida] })).toEqual([])
+    const bikini = prenda('bano', { ...o, subtipo: 'Bikini' })
+    const r = sugerir({ ...base, ocasion: 'playa', prendas: [salida, bikini] })
+    expect(r.map((s) => s.prendaIds.sort())).toContainEqual([salida.id, bikini.id].sort())
+  })
 })
 
+describe('armonia', () => {
+  const c = (...colores: string[][]) => colores.map((x) => ({ colores: x }))
+  it('reconoce neutros, monocromático, tonos vecinos y contraste', () => {
+    expect(armonia(c(['negro'], ['blanco'])).idea).toBe('Todo en neutros')
+    expect(armonia(c(['negro'], ['rojo'])).idea).toBe('Neutros con un toque de rojo')
+    expect(armonia(c(['azul'], ['azul'], ['blanco'])).idea).toBe('Monocromático en azul')
+    expect(armonia(c(['rosado'], ['fucsia'])).idea).toBe('Tonos vecinos: rosado y fucsia')
+    expect(armonia(c(['azul'], ['naranja'])).idea).toBe('Contraste: azul y naranja')
+  })
+  it('castiga tres colores fuertes o dos estampados', () => {
+    expect(armonia(c(['rojo'], ['verde'], ['fucsia'])).puntos).toBeLessThan(0)
+    expect(armonia(c(['estampado'], ['estampado'])).idea).toBeUndefined()
+  })
+})

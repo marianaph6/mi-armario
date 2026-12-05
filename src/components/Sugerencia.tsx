@@ -4,7 +4,7 @@ import { registrarUso } from '../db/acciones'
 import { db, type Categoria, type Ocasion, type Outfit, type Prenda, type RegistroUso } from '../db/schema'
 import { prendasDe } from '../lib/usePrendas'
 import { categoriaDe, ocasionDe } from '../logic/catalogo'
-import { clave, queFalta, sugerir } from '../logic/sugerir'
+import { armonia, clave, queFalta, sugerir } from '../logic/sugerir'
 import { FotoPrenda } from './FotoPrenda'
 
 interface Props {
@@ -84,7 +84,8 @@ export function Sugerencia({ ocasion, porId, outfits, usos }: Props) {
         <p className="text-xs text-suave">{guardado ? `${guardado.favorito ? '⭐ ' : ''}Outfit guardado` : 'Toca una prenda para cambiarla'}</p>
       </div>
 
-      <ul className="flex gap-2">
+      {/* con capa y accesorios pueden ser 5 o 6 piezas: pasan a dos filas */}
+      <ul className={actuales.length > 4 ? 'grid grid-cols-3 gap-2' : 'flex gap-2'}>
         {actuales.map((p) => (
           <li key={p.id} className="min-w-0 flex-1">
             <button type="button" disabled={registrado} onClick={() => setCambiando({ categoria: p.categoria, actual: p.id })} className="block w-full text-left">
@@ -94,6 +95,8 @@ export function Sugerencia({ ocasion, porId, outfits, usos }: Props) {
           </li>
         ))}
       </ul>
+
+      {armonia(actuales).idea && <p className="mt-2 text-sm">🎨 {armonia(actuales).idea}</p>}
 
       {!registrado && agregables.length > 0 && (
         <div className="mt-2 flex flex-wrap gap-2">
