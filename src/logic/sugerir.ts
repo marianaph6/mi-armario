@@ -26,7 +26,49 @@ const DIA = 86_400_000
 const DIAS_TOPE = 30
 const DIAS_SIN_REPETIR = 7
 const MAX_POR_GRUPO = 12
-const NEUTROS = new Set(COLORES.filter((c) => c.neutro).map((c) => c.id))
+const MAX_CAPAS = 4
+/** Ocasiones en las que se puede sumar una capa encima (chaqueta, blazer, cárdigan…). */
+const CON_CAPA: Ocasion[] = ['casa', 'oficina', 'casual', 'salida', 'evento', 'viaje']
+/** Cuántos accesorios se suman según la ocasión. */
+const ACCESORIOS: Partial<Record<Ocasion, number>> = { oficina: 1, casual: 1, viaje: 1, playa: 1, salida: 2, evento: 2 }
+const CUBRE_BANO = new Set(['Salida de baño', 'Pareo'])
+const DEPORTIVO = new Set(['Top deportivo', 'Sports bra', 'Leggings', 'Short deportivo', 'Biker', 'Tenis deportivos', 'Enterizo deportivo', 'Rompevientos'])
+const FORMAL = new Set(['Blazer', 'Pantalón de vestir', 'Tacones', 'Vestido de fiesta', 'Mocasines', 'Gabardina'])
+
+/** Tono (0–360°) de los colores con color de verdad; neutros, metales y estampado no tienen. */
+const TONOS = new Map(
+  COLORES.filter((c) => !c.neutro && c.hex.startsWith('#')).map((c) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(c.hex.slice(i, i + 2), 16) / 255)
+    const max = Math.max(r, g, b)
+    const d = max - Math.min(r, g, b)
+    const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4
+    return [c.id, (h * 60 + 360) % 360]
+  }),
+)
+const nombreColor = (id: string) => (COLORES.find((c) => c.id === id)?.label ?? id).toLowerCase()
+
+/** Qué tan bien combinan los colores de un outfit, y en pocas palabras por qué. */
+export function armonia(combo: { colores: string[] }[]): { puntos: number; idea?: string } {
+  const fuertes = [...new Set(combo.flatMap((p) => p.colores).filter((c) => TONOS.has(c)))]
+  const estampados = combo.filter((p) => p.colores.includes('estampado')).length
+  if (estampados > 1) return { puntos: -1.5 }
+  const [a, b] = fuertes
+  let r: { puntos: number; idea?: string }
+  if (fuertes.length === 0) r = { puntos: 0.6, idea: estampados ? 'Estampado con neutros' : 'Todo en neutros' }
+  else if (fuertes.length === 1)
+    r =
+      combo.filter((p) => p.colores.includes(a)).length > 1
+        ? { puntos: 1.2, idea: `Monocromático en ${nombreColor(a)}` }
+        : { puntos: 1, idea: `${estampados ? 'Estampado' : 'Neutros'} con un toque de ${nombreColor(a)}` }
+  else if (fuertes.length === 2) {
+    const d = Math.abs(TONOS.get(a)! - TONOS.get(b)!)
+    const distancia = Math.min(d, 360 - d)
+    const par = `${nombreColor(a)} y ${nombreColor(b)}`
+    r = distancia <= 45 ? { puntos: 1, idea: `Tonos vecinos: ${par}` } : distancia >= 150 ? { puntos: 0.8, idea: `Contraste: ${par}` } : { puntos: -0.5 }
+  } else r = { puntos: -2 }
+  if (estampados && fuertes.length > 1) r.puntos -= 0.5
+  return r
+}
 
 export const clave = (ids: number[]) => [...ids].sort((a, b) => a - b).join('-')
 
@@ -58,19 +100,21 @@ export function sugerir({ prendas, outfits, usos, ocasion, ahora = new Date(), a
   const superiores = grupo('superior')
   const inferiores = grupo('inferior')
   const enterizos = grupo('enterizo')
-  // en la playa, un vestido de baño también es un outfit completo
+  // en la playa, un vestido de baño también es un outfit completo; la salida de baño o el pareo van encima
   const banos = ocasion === 'playa' ? grupo('bano') : []
+  const cubre = (p: PrendaLogica) => CUBRE_BANO.has(p.subtipo ?? '')
   const calzados = ocasion === 'casa' ? [] : grupo('calzado')
+  const capas = (ocasion === 'playa' ? banos.filter(cubre) : CON_CAPA.includes(ocasion) ? grupo('abrigo') : []).slice(0, MAX_CAPAS)
 
   const bases: PrendaLogica[][] = [
     ...superiores.flatMap((s) => inferiores.map((i) => [s, i])),
     ...enterizos.map((e) => [e]),
-    ...banos.map((b) => [b]),
+    ...banos.filter((b) => !cubre(b)).map((b) => [b]),
   ]
   const combos = new Map<string, PrendaLogica[]>()
   for (const base of bases) {
-    for (const combo of calzados.length ? calzados.map((c) => [...base, c]) : [base]) {
-      combos.set(clave(combo.map((p) => p.id)), combo)
+    for (const conZapatos of calzados.length ? calzados.map((c) => [...base, c]) : [base]) {
+      for (const combo of [conZapatos, ...capas.map((c) => [...conZapatos, c])]) combos.set(clave(combo.map((p) => p.id)), combo)
     }
   }
 
@@ -95,10 +139,14 @@ export function sugerir({ prendas, outfits, usos, ocasion, ahora = new Date(), a
     let puntaje = (combo.reduce((s, p) => s + diasSinUsar(p), 0) / n / DIAS_TOPE) * 3
     puntaje += combo.reduce((s, p) => s + 1 / (1 + p.usos), 0) / n
     puntaje -= combo.filter((p) => usadasHoy.has(p.id)).length * 2
-    // color: neutros con todo; máximo dos colores fuertes
-    const fuertes = new Set(combo.flatMap((p) => p.colores).filter((c) => !NEUTROS.has(c)))
-    puntaje += fuertes.size <= 1 ? 1 : fuertes.size === 2 ? 0 : -2
-    if (combo.filter((p) => p.colores.includes('estampado')).length > 1) puntaje -= 1.5
+    puntaje += armonia(combo).puntos
+    // estilo: lo deportivo no va con lo formal (leggings con tacones)
+    const subtipos = combo.map((p) => p.subtipo ?? '')
+    if (subtipos.some((s) => DEPORTIVO.has(s)) && subtipos.some((s) => FORMAL.has(s))) puntaje -= 2
+    // la capa es una variación, no algo que siempre deba ir
+    if (combo.some((p) => p.categoria === 'abrigo' || cubre(p))) puntaje -= 0.3
+    // un poco de azar para que "Otra opción" muestre cosas distintas cada vez
+    puntaje += azar() * 0.5
     if (combo.some((p) => p.clima === 'calor') && combo.some((p) => p.clima === 'frio')) puntaje -= 2
     if (recientes.has(k)) puntaje -= 3
     const guardado = guardados.get(k)
@@ -131,5 +179,25 @@ export function sugerir({ prendas, outfits, usos, ocasion, ahora = new Date(), a
     tomar(mejor)
   }
 
-  return elegidos.map((c) => ({ prendaIds: c.combo.map((p) => p.id), outfitId: guardados.get(c.k)?.id, puntaje: c.puntaje }))
+  // accesorios al final: el que mejor combina con cada outfit, sin repetir subtipo y variando entre sugerencias
+  const cuantosAcc = ACCESORIOS[ocasion] ?? 0
+  const accesorios = cuantosAcc ? grupo('accesorio') : []
+  const accUsados = new Map<number, number>()
+  const completar = (combo: PrendaLogica[]) => {
+    const extra: PrendaLogica[] = []
+    const valor = (a: PrendaLogica) => armonia([...combo, a]).puntos + diasSinUsar(a) / DIAS_TOPE + azar() * 0.5 - (accUsados.get(a.id) ?? 0)
+    for (const { a } of accesorios.map((a) => ({ a, v: valor(a) })).sort((x, y) => y.v - x.v)) {
+      if (extra.length >= cuantosAcc) break
+      if (a.subtipo && extra.some((e) => e.subtipo === a.subtipo)) continue
+      extra.push(a)
+      accUsados.set(a.id, (accUsados.get(a.id) ?? 0) + 1)
+    }
+    return [...combo, ...extra]
+  }
+
+  return elegidos.map((c) => ({
+    prendaIds: (guardados.has(c.k) ? c.combo : completar(c.combo)).map((p) => p.id),
+    outfitId: guardados.get(c.k)?.id,
+    puntaje: c.puntaje,
+  }))
 }
