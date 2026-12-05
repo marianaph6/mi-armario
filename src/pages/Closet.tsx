@@ -6,6 +6,7 @@ import { FotoPrenda } from '../components/FotoPrenda'
 import { cambiarCategoria, cambiarOcasion, cambiarSubtipo } from '../db/acciones'
 import { contadorDias } from '../lib/fechas'
 import { db, type Categoria, type Ocasion, type Prenda } from '../db/schema'
+import { ORDENES, comparar, type Orden } from '../logic/orden'
 import { CATEGORIAS, ESTADOS, OCASIONES, activa, categoriaDe, estadoDe } from '../logic/catalogo'
 
 type FiltroCat = Categoria | 'todas'
@@ -121,6 +122,21 @@ export function Closet() {
   const prendas = useLiveQuery(() => db.prendas.orderBy('creada').reverse().toArray(), [])
   const [cat, setCat] = useState<FiltroCat>('todas')
   const [ocasion, setOcasion] = useState<Ocasion | null>(null)
+  const [orden, setOrden] = useState<Orden>(() => {
+    try {
+      return (localStorage.getItem('orden-closet') as Orden) || 'nuevas'
+    } catch {
+      return 'nuevas'
+    }
+  })
+  const ordenar = (o: Orden) => {
+    setOrden(o)
+    try {
+      localStorage.setItem('orden-closet', o)
+    } catch {
+      // sin almacenamiento: el orden solo dura mientras la app está abierta
+    }
+  }
   // null = modo normal; un arreglo = eligiendo prendas para cambiarlas en grupo
   const [elegidas, setElegidas] = useState<number[] | null>(null)
   const alternar = (id: number) => setElegidas((s) => (s!.includes(id) ? s!.filter((x) => x !== id) : [...s!, id]))
@@ -130,8 +146,8 @@ export function Closet() {
       (prendas ?? [])
         .filter((p) => (cat === 'todas' || p.categoria === cat) && (ocasion === null || p.ocasiones.includes(ocasion)))
         // lo que está de salida (donar o botar) va al final
-        .sort((a, b) => Number(!activa(a)) - Number(!activa(b))),
-    [prendas, cat, ocasion],
+        .sort((a, b) => Number(!activa(a)) - Number(!activa(b)) || comparar(orden)(a, b)),
+    [prendas, cat, ocasion, orden],
   )
 
   const total = prendas?.length ?? 0
@@ -177,6 +193,19 @@ export function Closet() {
               enFila
               tamano="sm"
             />
+            <p className="flex justify-end text-sm text-suave">
+              <label className="relative py-1">
+                Ordenar: <span className="font-semibold text-acento">{ORDENES.find((o) => o.id === orden)?.label} ▾</span>
+                {/* el select invisible encima abre el selector nativo del iPhone */}
+                <select value={orden} onChange={(e) => ordenar(e.target.value as Orden)} className="absolute inset-0 opacity-0" aria-label="Ordenar prendas">
+                  {ORDENES.map((o) => (
+                    <option key={o.id} value={o.id}>
+                      {o.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </p>
           </div>
 
           {prendas && visibles.length === 0 ? (
