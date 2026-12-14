@@ -34,7 +34,7 @@ export function Chips<T extends string>({ opciones, seleccion, onToggle, enFila,
             onClick={() => onToggle(o.id)}
             className={`shrink-0 rounded-full border font-medium whitespace-nowrap transition-colors ${
               tamano === 'sm' ? 'px-3 py-1.5 text-sm' : 'px-4 py-2.5 text-[15px]'
-            } ${activo ? 'border-tinta bg-tinta text-white' : 'border-linea bg-papel text-tinta active:bg-linea'}`}
+            } ${activo ? 'border-tinta bg-tinta text-papel' : 'border-linea bg-papel text-tinta active:bg-linea'}`}
           >
             {o.emoji && <span className="mr-1.5">{o.emoji}</span>}
             {o.label}

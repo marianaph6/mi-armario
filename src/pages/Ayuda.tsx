@@ -14,6 +14,7 @@ function Pasos({ titulo, children }: { titulo: string; children: ReactNode }) {
 export function Ayuda() {
   const base = `${location.origin}${location.pathname}`
   const enlaces = [{ label: 'Outfit de hoy', url: `${base}#/hoy` }, ...OCASIONES.map((o) => ({ label: `${o.emoji} ${o.label}`, url: `${base}#/hoy?ocasion=${o.id}` }))]
+  const recordatorio = `${base}#/hoy?recordatorio=1`
   const [copiado, setCopiado] = useState<string>()
 
   async function copiar(url: string) {
@@ -71,6 +72,39 @@ export function Ayuda() {
           <li>Busca <b>Atajos</b> y elige el tamaño.</li>
           <li>Toca el widget y selecciona tu atajo.</li>
         </Pasos>
+
+        <Pasos titulo="4. Recordatorio a las 6:30 p. m.">
+          <li>
+            En <b>Atajos</b> ve a <b>Automatización</b> → <b>+</b> → <b>Hora del día</b>.
+          </li>
+          <li>
+            Pon <b>6:30 p. m.</b>, <b>Diariamente</b>, y marca <b>Ejecutar inmediatamente</b>.
+          </li>
+          <li>
+            Si usas la app desde el ícono: agrega la acción <b>Mostrar notificación</b> con el texto "¿Qué te pusiste hoy?". Cuando abras la app, si no
+            registraste nada, te lo pregunta.
+          </li>
+          <li>
+            Si la usas desde Safari con el widget: agrega la acción <b>Abrir URL</b> con la dirección de abajo.
+          </li>
+          <li>
+            Toca <b>Listo</b>.
+          </li>
+        </Pasos>
+
+        <div className="flex items-center gap-3 rounded-2xl border border-linea bg-papel p-3">
+          <div className="min-w-0 flex-1">
+            <p className="font-medium">🔔 Recordatorio</p>
+            <p className="truncate text-xs text-suave">{recordatorio}</p>
+          </div>
+          <button type="button" onClick={() => copiar(recordatorio)} className="shrink-0 rounded-full border border-tinta px-3 py-1.5 text-sm font-semibold">
+            {copiado === recordatorio ? 'Copiado ✓' : 'Copiar'}
+          </button>
+        </div>
+
+        <p className="text-sm text-suave">
+          Desde las 6 p. m. la app también te pregunta sola cada vez que la abras sin haber registrado nada.
+        </p>
 
         <p className="text-sm text-suave">
           El atajo abre la dirección en Safari, no en la app instalada, y cada una guarda sus datos por separado. Si vas a usar el widget a diario, usa la app siempre desde Safari con el atajo; si prefieres el ícono, úsala solo desde el ícono.

@@ -37,7 +37,7 @@ export function Outfits() {
           </p>
           <Link
             to={porId.size === 0 ? '/closet/nueva' : '/outfits/nuevo'}
-            className="mt-6 rounded-full bg-acento px-6 py-3.5 font-semibold text-white active:bg-acento-osc"
+            className="mt-6 rounded-full bg-acento px-6 py-3.5 font-semibold text-sobre-acento active:bg-acento-osc"
           >
             {porId.size === 0 ? 'Agregar prenda' : 'Armar mi primer outfit'}
           </Link>
@@ -72,7 +72,7 @@ export function Outfits() {
             <Link
               to={nuevoUrl}
               aria-label="Nuevo outfit"
-              className="fixed right-4 bottom-[calc(env(safe-area-inset-bottom)+5rem)] z-10 flex h-14 w-14 items-center justify-center rounded-full bg-acento text-3xl leading-none font-light text-white shadow-lg shadow-acento/30 active:bg-acento-osc"
+              className="fixed right-4 bottom-[calc(env(safe-area-inset-bottom)+5rem)] z-10 flex h-14 w-14 items-center justify-center rounded-full bg-acento text-3xl leading-none font-light text-sobre-acento shadow-lg shadow-acento/30 active:bg-acento-osc"
             >
               +
             </Link>

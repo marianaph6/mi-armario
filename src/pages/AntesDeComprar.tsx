@@ -146,7 +146,7 @@ export function AntesDeComprar() {
                   placeholder={`Nota: tienda, precio… (${loQueBusca})`}
                   className="min-w-0 flex-1 rounded-xl border border-linea bg-papel px-3 py-2.5 outline-none focus:border-tinta"
                 />
-                <button type="button" onClick={agregarDeseo} className="shrink-0 rounded-xl bg-tinta px-4 text-sm font-semibold text-white">
+                <button type="button" onClick={agregarDeseo} className="shrink-0 rounded-xl bg-tinta px-4 text-sm font-semibold text-papel">
                   A deseos
                 </button>
               </div>

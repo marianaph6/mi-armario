@@ -176,7 +176,7 @@ export function Closet() {
           <p className="mt-2 max-w-xs text-suave">
             Tómale una foto a cada prenda. Con eso la app podrá armarte outfits y ayudarte a usar todo lo que tienes.
           </p>
-          <Link to="/closet/nueva" className="mt-6 rounded-full bg-acento px-6 py-3.5 font-semibold text-white active:bg-acento-osc">
+          <Link to="/closet/nueva" className="mt-6 rounded-full bg-acento px-6 py-3.5 font-semibold text-sobre-acento active:bg-acento-osc">
             Agregar mi primera prenda
           </Link>
         </div>
@@ -237,7 +237,7 @@ export function Closet() {
                       {elegidas && (
                         <span
                           aria-hidden
-                          className={`absolute top-1.5 left-1.5 flex h-6 w-6 items-center justify-center rounded-full border-2 text-sm font-bold ${marcada ? 'border-acento bg-acento text-white' : 'border-white bg-tinta/20'}`}
+                          className={`absolute top-1.5 left-1.5 flex h-6 w-6 items-center justify-center rounded-full border-2 text-sm font-bold ${marcada ? 'border-acento bg-acento text-sobre-acento' : 'border-white bg-black/20'}`}
                         >
                           {marcada && '✓'}
                         </span>
@@ -265,7 +265,7 @@ export function Closet() {
           <Link
             to="/closet/nueva"
             aria-label="Agregar prenda"
-            className="fixed right-4 bottom-[calc(env(safe-area-inset-bottom)+5rem)] z-10 flex h-14 w-14 items-center justify-center rounded-full bg-acento text-3xl leading-none font-light text-white shadow-lg shadow-acento/30 active:bg-acento-osc"
+            className="fixed right-4 bottom-[calc(env(safe-area-inset-bottom)+5rem)] z-10 flex h-14 w-14 items-center justify-center rounded-full bg-acento text-3xl leading-none font-light text-sobre-acento shadow-lg shadow-acento/30 active:bg-acento-osc"
           >
             +
           </Link>

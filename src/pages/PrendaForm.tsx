@@ -159,7 +159,7 @@ export function PrendaForm() {
           {vista ? (
             <>
               <img src={vista} alt="Foto de la prenda" className="h-full w-full object-cover" />
-              <span className="absolute bottom-2 rounded-full bg-tinta/70 px-3 py-1 text-xs font-medium text-white">Cambiar foto</span>
+              <span className="absolute bottom-2 rounded-full bg-black/70 px-3 py-1 text-xs font-medium text-white">Cambiar foto</span>
             </>
           ) : (
             <span className="px-4 text-center text-suave">
@@ -268,7 +268,7 @@ export function PrendaForm() {
               type="button"
               disabled={!!falta || procesando}
               onClick={() => guardar(false)}
-              className="flex-1 rounded-full bg-acento px-4 py-3.5 font-semibold text-white active:bg-acento-osc disabled:opacity-40"
+              className="flex-1 rounded-full bg-acento px-4 py-3.5 font-semibold text-sobre-acento active:bg-acento-osc disabled:opacity-40"
             >
               Guardar
             </button>

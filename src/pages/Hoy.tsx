@@ -38,6 +38,16 @@ function guardarClima(clima: Clima) {
   }
 }
 
+// "No me cambié": esconde el recordatorio hasta mañana
+const CLAVE_SIN_REGISTRO = 'hoy-sin-registro'
+function leerSinRegistro() {
+  try {
+    return localStorage.getItem(CLAVE_SIN_REGISTRO) === hoyISO()
+  } catch {
+    return false
+  }
+}
+
 export function Hoy() {
   const [params, setParams] = useSearchParams()
   const param = params.get('ocasion')
@@ -54,6 +64,17 @@ export function Hoy() {
   const usosHoy = usosRecientes?.filter((u) => u.fecha >= inicioDeHoy()).sort((a, b) => b.fecha.getTime() - a.fecha.getTime())
   const sinRespaldo = useLiveQuery(diasSinRespaldo, []) ?? 0
   const [recien, setRecien] = useState<number>()
+  const [sinRegistro, setSinRegistro] = useState(leerSinRegistro)
+  // desde las 6 p. m. (o al abrir con el atajo del recordatorio) pregunta qué te pusiste si no hay nada registrado
+  const recordar = usosHoy?.length === 0 && !sinRegistro && (params.get('recordatorio') === '1' || new Date().getHours() >= 18)
+  function noMeCambie() {
+    setSinRegistro(true)
+    try {
+      localStorage.setItem(CLAVE_SIN_REGISTRO, hoyISO())
+    } catch {
+      // sin almacenamiento: el aviso vuelve a salir la próxima vez
+    }
+  }
 
   const fecha = new Date().toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' })
 
@@ -76,6 +97,24 @@ export function Hoy() {
         <h1 className="font-serif text-[2.1rem] leading-tight font-semibold tracking-tight">¿Qué me pongo?</h1>
       </header>
 
+      {recordar && (
+        <section className="mb-4 rounded-[1.5rem] bg-acento-claro p-4" aria-label="Recordatorio">
+          <h2 className="font-serif text-xl font-semibold">¿Qué te pusiste hoy?</h2>
+          <p className="mt-1 text-sm text-suave">Todavía no registras nada. Si lo anotas, mañana la app sabe qué rotar.</p>
+          <div className="mt-3 flex gap-2">
+            <Link
+              to="/historial/nuevo?dia=hoy"
+              className="flex-[1.4] rounded-full bg-acento py-2.5 text-center text-sm font-semibold text-sobre-acento active:bg-acento-osc"
+            >
+              Elegir lo que me puse
+            </Link>
+            <button type="button" onClick={noMeCambie} className="flex-1 rounded-full border border-tinta/30 py-2.5 text-sm font-semibold">
+              No me cambié
+            </button>
+          </div>
+        </section>
+      )}
+
       {sinRespaldo > DIAS_AVISO && (
         <Link to="/mas" className="mb-4 flex items-center gap-2 rounded-full bg-acento-claro px-4 py-2 text-sm text-acento-osc">
           <span aria-hidden>💾</span>
@@ -85,6 +124,8 @@ export function Hoy() {
       )}
 
       <div className="space-y-3">
+        {/* se dibuja cuando ya se sabe la ocasión que más usas, para que la fila quede centrada en ella */}
+        {usosRecientes && (
         <Chips
           opciones={OCASIONES}
           seleccion={[ocasion]}
@@ -94,6 +135,7 @@ export function Hoy() {
           }}
           enFila
         />
+        )}
         <div className="flex rounded-full bg-linea/60 p-0.5 text-sm" role="radiogroup" aria-label="Cómo está el día">
           {CLIMAS_DIA.map((c) => (
             <button
@@ -177,7 +219,7 @@ export function Hoy() {
                           type="button"
                           onClick={() => meLoPongo(o)}
                           disabled={recien === o.id}
-                          className="mt-auto rounded-full bg-acento py-2.5 text-sm font-semibold text-white active:bg-acento-osc disabled:bg-linea disabled:text-suave"
+                          className="mt-auto rounded-full bg-acento py-2.5 text-sm font-semibold text-sobre-acento active:bg-acento-osc disabled:bg-linea disabled:text-suave"
                         >
                           {recien === o.id ? 'Registrado ✓' : 'Me lo pongo'}
                         </button>

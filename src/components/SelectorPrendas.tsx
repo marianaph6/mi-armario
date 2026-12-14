@@ -24,7 +24,7 @@ export function SelectorPrendas({ prendas, seleccion, alternar }: { prendas: Pre
                     className={`aspect-[3/4] rounded-lg ${activa ? 'ring-2 ring-acento ring-offset-2 ring-offset-fondo' : ''}`}
                   />
                   {activa && (
-                    <span className="absolute top-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-acento text-xs text-white">✓</span>
+                    <span className="absolute top-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-acento text-xs text-sobre-acento">✓</span>
                   )}
                   {p.estado !== 'limpia' && (
                     <span className="absolute bottom-1 left-1 rounded-full bg-papel/90 px-1 text-[10px]" aria-label={estadoDe(p.estado).label}>

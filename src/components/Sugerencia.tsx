@@ -60,7 +60,7 @@ export function Sugerencia({ ocasion, clima, porId, outfits, usos }: Props) {
             ? `Te falta ropa limpia marcada para ${etiqueta}: ${faltan.join(' e ')}.`
             : 'Ya te mostré todas las combinaciones posibles.'}
         </p>
-        <Link to="/closet/nueva" className="mt-3 inline-block rounded-full bg-acento px-5 py-2.5 text-sm font-semibold text-white">
+        <Link to="/closet/nueva" className="mt-3 inline-block rounded-full bg-acento px-5 py-2.5 text-sm font-semibold text-sobre-acento">
           Agregar prenda
         </Link>
       </div>
@@ -152,7 +152,7 @@ export function Sugerencia({ ocasion, clima, porId, outfits, usos }: Props) {
           type="button"
           onClick={meLoPongo}
           disabled={registrado}
-          className="flex-[1.4] rounded-full bg-acento py-3 text-sm font-semibold text-white active:bg-acento-osc disabled:bg-linea disabled:text-suave"
+          className="flex-[1.4] rounded-full bg-acento py-3 text-sm font-semibold text-sobre-acento active:bg-acento-osc disabled:bg-linea disabled:text-suave"
         >
           {registrado ? 'Registrado ✓' : 'Me lo pongo'}
         </button>
@@ -165,7 +165,7 @@ export function Sugerencia({ ocasion, clima, porId, outfits, usos }: Props) {
       )}
 
       {cambiando && (
-        <div className="fixed inset-0 z-30 flex items-end bg-tinta/40" onClick={() => setCambiando(null)}>
+        <div className="fixed inset-0 z-30 flex items-end bg-black/40" onClick={() => setCambiando(null)}>
           <div
             role="dialog"
             aria-label={`Elegir ${categoriaDe(cambiando.categoria).label.toLowerCase()}`}
