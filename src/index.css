@@ -10,9 +10,40 @@
   --color-acento: #8e2f5c;
   --color-acento-osc: #712449;
   --color-acento-claro: #f6e6ef;
+  /* texto sobre botones de color mora */
+  --color-sobre-acento: #ffffff;
   --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
   /* la serif del iPhone (New York): títulos con aire de revista, sin descargar fuentes */
   --font-serif: ui-serif, 'New York', 'Iowan Old Style', Georgia, serif;
+}
+
+/* tema oscuro: sigue al iPhone, salvo que en Más → Apariencia elijas claro u oscuro.
+   De noche el mora se aclara y el texto de los botones pasa a oscuro para que se lea bien. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema='claro']) {
+  --color-fondo: #141016;
+    --color-papel: #1f1923;
+    --color-tinta: #eee7f1;
+    --color-suave: #a69bac;
+    --color-linea: #342b39;
+    --color-acento: #e48cb4;
+    --color-acento-osc: #f0b2cf;
+    --color-acento-claro: #3a2232;
+    --color-sobre-acento: #26111d;
+    color-scheme: dark;
+  }
+}
+:root[data-tema='oscuro'] {
+  --color-fondo: #141016;
+  --color-papel: #1f1923;
+  --color-tinta: #eee7f1;
+  --color-suave: #a69bac;
+  --color-linea: #342b39;
+  --color-acento: #e48cb4;
+  --color-acento-osc: #f0b2cf;
+  --color-acento-claro: #3a2232;
+  --color-sobre-acento: #26111d;
+  color-scheme: dark;
 }
 
 html,

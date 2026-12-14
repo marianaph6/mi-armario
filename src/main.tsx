@@ -6,6 +6,10 @@ import App from './App.tsx'
 import { supabase } from './lib/supabase'
 import { iniciarSync } from './sync/sincronizacion'
 import { revisarLavado } from './db/acciones'
+import { aplicarTema, leerTema } from './lib/tema'
+
+// la barra de estado toma el color del tema elegido
+aplicarTema(leerTema())
 
 // Pide al navegador que no borre los datos guardados (fotos y prendas).
 navigator.storage?.persist?.().catch(() => {})

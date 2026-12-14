@@ -53,11 +53,11 @@ export function Respaldo() {
 
       <div className="mt-3 flex gap-2">
         {archivo ? (
-          <button type="button" onClick={guardar} className="flex-1 rounded-full bg-acento py-3 text-sm font-semibold text-white active:bg-acento-osc">
+          <button type="button" onClick={guardar} className="flex-1 rounded-full bg-acento py-3 text-sm font-semibold text-sobre-acento active:bg-acento-osc">
             Guardar archivo
           </button>
         ) : (
-          <button type="button" onClick={preparar} disabled={ocupado} className="flex-1 rounded-full bg-tinta py-3 text-sm font-semibold text-white disabled:opacity-50">
+          <button type="button" onClick={preparar} disabled={ocupado} className="flex-1 rounded-full bg-tinta py-3 text-sm font-semibold text-papel disabled:opacity-50">
             {ocupado ? 'Trabajando…' : 'Exportar copia'}
           </button>
         )}

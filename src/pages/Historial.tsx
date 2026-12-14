@@ -58,7 +58,7 @@ export function Historial() {
 
       <Link
         to="/historial/nuevo"
-        className="mb-5 block rounded-full bg-acento py-3 text-center font-semibold text-white active:bg-acento-osc"
+        className="mb-5 block rounded-full bg-acento py-3 text-center font-semibold text-sobre-acento active:bg-acento-osc"
       >
         + Registrar un día pasado
       </Link>

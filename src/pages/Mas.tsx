@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Respaldo } from '../components/Respaldo'
+import { aplicarTema, leerTema, type Tema } from '../lib/tema'
 
 const GRUPOS = [
   {
@@ -20,7 +21,14 @@ const GRUPOS = [
   },
 ]
 
+const TEMAS: { id: Tema; label: string }[] = [
+  { id: 'auto', label: 'Automático' },
+  { id: 'claro', label: '☀️ Claro' },
+  { id: 'oscuro', label: '🌙 Oscuro' },
+]
+
 export function Mas() {
+  const [tema, setTema] = useState(leerTema)
   const [protegido, setProtegido] = useState<boolean>()
   const [usoMb, setUsoMb] = useState<number>()
 
@@ -55,6 +63,25 @@ export function Mas() {
           </nav>
         </section>
       ))}
+
+      <section className="mb-5">
+        <h2 className="mb-2 px-1 font-serif text-lg font-semibold">Apariencia</h2>
+        <div className="flex rounded-full bg-linea/60 p-0.5 text-sm" role="radiogroup" aria-label="Apariencia">
+          {TEMAS.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              role="radio"
+              aria-checked={tema === t.id}
+              onClick={() => (setTema(t.id), aplicarTema(t.id))}
+              className={`flex-1 rounded-full py-2 font-medium transition-colors ${tema === t.id ? 'bg-papel text-tinta shadow-sm' : 'text-suave'}`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+        {tema === 'auto' && <p className="mt-1.5 px-1 text-xs text-suave">Cambia sola con el modo claro u oscuro de tu iPhone.</p>}
+      </section>
 
       <section className="rounded-2xl bg-papel p-4 ring-1 ring-linea/70">
         <h2 className="font-serif text-lg font-semibold">Tus datos</h2>

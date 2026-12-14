@@ -105,7 +105,7 @@ export function OutfitEditor() {
                     type="button"
                     aria-label="Quitar del outfit"
                     onClick={() => alternar(p.id)}
-                    className="absolute top-1 right-1 flex h-6 w-6 items-center justify-center rounded-full bg-tinta/75 text-sm leading-none text-white"
+                    className="absolute top-1 right-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/75 text-sm leading-none text-white"
                   >
                     ×
                   </button>
@@ -124,7 +124,7 @@ export function OutfitEditor() {
               type="button"
               aria-pressed={favorito}
               onClick={() => setFavorito(!favorito)}
-              className={`shrink-0 rounded-xl border px-3 text-sm font-medium ${favorito ? 'border-tinta bg-tinta text-white' : 'border-linea bg-fondo'}`}
+              className={`shrink-0 rounded-xl border px-3 text-sm font-medium ${favorito ? 'border-tinta bg-tinta text-papel' : 'border-linea bg-fondo'}`}
             >
               ⭐ Favorito
             </button>
@@ -149,7 +149,7 @@ export function OutfitEditor() {
             type="button"
             disabled={!!falta}
             onClick={guardar}
-            className="w-full rounded-full bg-acento px-4 py-3.5 font-semibold text-white active:bg-acento-osc disabled:opacity-40"
+            className="w-full rounded-full bg-acento px-4 py-3.5 font-semibold text-sobre-acento active:bg-acento-osc disabled:opacity-40"
           >
             Guardar outfit
           </button>

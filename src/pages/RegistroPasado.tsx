@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Chips } from '../components/Chips'
 import { Collage } from '../components/Collage'
 import { Colores } from '../components/Colores'
@@ -18,12 +18,15 @@ const mismas = (a: number[], b: number[]) => a.length === b.length && a.every((x
 
 export function RegistroPasado() {
   const navigate = useNavigate()
-  const volver = () => navigate('/mas/historial')
+  const volver = () => navigate(deHoy ? '/hoy' : '/mas/historial')
   const prendas = useLiveQuery(() => db.prendas.orderBy('creada').reverse().toArray(), [])
   const outfits = useLiveQuery(() => db.outfits.toArray(), [])
 
   const hoy = aTexto(new Date())
-  const [dia, setDia] = useState(aTexto(new Date(inicioDeHoy().getTime() - 86_400_000)))
+  // desde el recordatorio llega con ?dia=hoy; si no, por defecto es ayer
+  const [params] = useSearchParams()
+  const deHoy = params.get('dia') === 'hoy'
+  const [dia, setDia] = useState(aTexto(deHoy ? inicioDeHoy() : new Date(inicioDeHoy().getTime() - 86_400_000)))
   const [ocasion, setOcasion] = useState<Ocasion | null>(null)
   const [seleccion, setSeleccion] = useState<number[]>([])
   const [outfitId, setOutfitId] = useState<number>()
@@ -70,7 +73,7 @@ export function RegistroPasado() {
         <button type="button" onClick={volver} className="-ml-2 px-2 py-2 text-acento">
           ‹ Volver
         </button>
-        <h1 className="font-serif text-xl font-semibold">Registrar un día pasado</h1>
+        <h1 className="font-serif text-xl font-semibold">{deHoy ? '¿Qué te pusiste hoy?' : 'Registrar un día pasado'}</h1>
         <span className="w-16" />
       </header>
 
@@ -144,7 +147,7 @@ export function RegistroPasado() {
             type="button"
             disabled={!!falta || guardando}
             onClick={guardar}
-            className="w-full rounded-full bg-acento px-4 py-3.5 font-semibold text-white active:bg-acento-osc disabled:opacity-40"
+            className="w-full rounded-full bg-acento px-4 py-3.5 font-semibold text-sobre-acento active:bg-acento-osc disabled:opacity-40"
           >
             Guardar en el historial
           </button>

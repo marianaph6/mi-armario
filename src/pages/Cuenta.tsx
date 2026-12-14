@@ -7,7 +7,7 @@ import { supabase, useSesion } from '../lib/supabase'
 import { programarSync, useEstadoSync } from '../sync/sincronizacion'
 
 const campo = 'w-full rounded-xl border border-linea bg-fondo px-3 py-3 outline-none focus:border-tinta'
-const boton = 'w-full rounded-full bg-acento py-3 font-semibold text-white active:bg-acento-osc disabled:opacity-40'
+const boton = 'w-full rounded-full bg-acento py-3 font-semibold text-sobre-acento active:bg-acento-osc disabled:opacity-40'
 const enlace = 'w-full py-2 text-sm font-medium text-acento'
 
 type Modo = 'entrar' | 'crear' | 'olvide'
