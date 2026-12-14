@@ -48,7 +48,7 @@ function EditarVarias({ elegidas, todas, onTodas, onTipoCambiado }: { elegidas: 
             {todas ? 'Ninguna' : 'Todas'}
           </button>
         </p>
-        <div className="flex rounded-full bg-crema p-0.5 text-sm" role="tablist">
+        <div className="flex rounded-full bg-fondo p-0.5 text-sm" role="tablist">
           {CAMPOS.map((c) => (
             <button
               key={c.id}
@@ -158,7 +158,7 @@ export function Closet() {
   return (
     <>
       <header className="mb-4 flex items-end justify-between">
-        <h1 className="text-3xl font-bold tracking-tight">Mi clóset</h1>
+        <h1 className="font-serif text-[2rem] leading-tight font-semibold tracking-tight">Mi clóset</h1>
         {total > 0 && (
           <p className="flex items-center gap-3 pb-1 text-sm text-suave">
             {elegidas === null && (visibles.length === total ? `${total} ${total === 1 ? 'prenda' : 'prendas'}` : `${visibles.length} de ${total}`)}
@@ -221,7 +221,7 @@ export function Closet() {
                       to={`/closet/${p.id}`}
                       onClick={(ev) => elegidas && (ev.preventDefault(), alternar(p.id))}
                       aria-pressed={elegidas ? marcada : undefined}
-                      className={`relative block rounded-xl ${activa(p) || elegidas ? '' : 'opacity-50'} ${marcada ? 'ring-3 ring-acento ring-offset-2 ring-offset-crema' : ''}`}
+                      className={`relative block rounded-xl ${activa(p) || elegidas ? '' : 'opacity-50'} ${marcada ? 'ring-3 ring-acento ring-offset-2 ring-offset-fondo' : ''}`}
                     >
                       <FotoPrenda
                         blob={p.miniatura}

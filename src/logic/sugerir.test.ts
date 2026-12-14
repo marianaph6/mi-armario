@@ -185,3 +185,28 @@ describe('armonia', () => {
     expect(armonia(c(['estampado'], ['estampado'])).idea).toBeUndefined()
   })
 })
+
+describe('sugerir con el día y tu gusto', () => {
+  const o = { ocasiones: ['casual' as Ocasion] }
+  it('con calor deja fuera lo de frío y las capas; con frío prefiere llevar capa', () => {
+    const suéter = prenda('superior', { ...o, clima: 'frio' })
+    const camiseta = prenda('superior', { ...o, clima: 'calor' })
+    const chaqueta = prenda('abrigo', o)
+    const prendas = [suéter, camiseta, prenda('inferior', o), chaqueta]
+    const calor = sugerir({ ...base, ocasion: 'casual', clima: 'calor', prendas })
+    expect(calor.flatMap((s) => s.prendaIds)).not.toContain(suéter.id)
+    expect(calor.flatMap((s) => s.prendaIds)).not.toContain(chaqueta.id)
+    const frio = sugerir({ ...base, ocasion: 'casual', clima: 'frio', prendas })
+    expect(frio[0].prendaIds).toContain(chaqueta.id)
+    expect(frio.flatMap((s) => s.prendaIds)).not.toContain(camiseta.id)
+  })
+
+  it('las prendas que ya combinaste en un outfit guardado se buscan entre sí', () => {
+    const [s1, s2, jean, falda, tenis, botas] = [prenda('superior', o), prenda('superior', o), prenda('inferior', o), prenda('inferior', o), prenda('calzado', o), prenda('calzado', o)]
+    // guardaste s2 + falda + tenis y lo usaste hace poco: la mejor opción nueva repite al menos una pareja de ese outfit
+    const guardado = outfit([s2.id, falda.id, tenis.id], { ocasion: 'casual', favorito: true })
+    const r = sugerir({ ...base, ocasion: 'casual', prendas: [s1, s2, jean, falda, tenis, botas], outfits: [guardado], usos: [uso(guardado.prendaIds, 2, 'casual')] })
+    expect(r[0].outfitId).toBeUndefined()
+    expect(r[0].prendaIds.filter((id) => guardado.prendaIds.includes(id))).toHaveLength(2)
+  })
+})

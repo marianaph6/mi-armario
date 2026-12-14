@@ -80,7 +80,7 @@ export function OutfitEditor() {
         <button type="button" onClick={volver} className="-ml-2 px-2 py-2 text-acento">
           ‹ Volver
         </button>
-        <h1 className="text-lg font-semibold">{editId !== undefined ? 'Editar outfit' : 'Nuevo outfit'}</h1>
+        <h1 className="font-serif text-xl font-semibold">{editId !== undefined ? 'Editar outfit' : 'Nuevo outfit'}</h1>
         {editId !== undefined ? (
           <button type="button" onClick={eliminar} className="-mr-2 px-2 py-2 text-red-700">
             Eliminar
@@ -118,13 +118,13 @@ export function OutfitEditor() {
               value={nombre}
               onChange={(e) => setNombre(e.target.value)}
               placeholder="Nombre (opcional)"
-              className="min-w-0 flex-1 rounded-xl border border-linea bg-crema px-3 py-2.5 outline-none focus:border-tinta"
+              className="min-w-0 flex-1 rounded-xl border border-linea bg-fondo px-3 py-2.5 outline-none focus:border-tinta"
             />
             <button
               type="button"
               aria-pressed={favorito}
               onClick={() => setFavorito(!favorito)}
-              className={`shrink-0 rounded-xl border px-3 text-sm font-medium ${favorito ? 'border-tinta bg-tinta text-white' : 'border-linea bg-crema'}`}
+              className={`shrink-0 rounded-xl border px-3 text-sm font-medium ${favorito ? 'border-tinta bg-tinta text-white' : 'border-linea bg-fondo'}`}
             >
               ⭐ Favorito
             </button>
@@ -142,7 +142,7 @@ export function OutfitEditor() {
         )}
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-linea bg-crema/95 px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] backdrop-blur">
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-linea bg-fondo/95 px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] backdrop-blur">
         <div className="mx-auto max-w-lg">
           {(error || falta) && <p className={`mb-2 text-center text-sm ${error ? 'text-red-700' : 'text-suave'}`}>{error ?? falta}</p>}
           <button

@@ -6,7 +6,7 @@ import { hora } from '../lib/fechas'
 import { supabase, useSesion } from '../lib/supabase'
 import { programarSync, useEstadoSync } from '../sync/sincronizacion'
 
-const campo = 'w-full rounded-xl border border-linea bg-crema px-3 py-3 outline-none focus:border-tinta'
+const campo = 'w-full rounded-xl border border-linea bg-fondo px-3 py-3 outline-none focus:border-tinta'
 const boton = 'w-full rounded-full bg-acento py-3 font-semibold text-white active:bg-acento-osc disabled:opacity-40'
 const enlace = 'w-full py-2 text-sm font-medium text-acento'
 
@@ -80,7 +80,7 @@ export function Cuenta() {
       <Link to="/mas" className="-ml-2 inline-block px-2 py-2 text-acento">
         ‹ Más
       </Link>
-      <h1 className="mb-1 text-3xl font-bold tracking-tight">Tu cuenta</h1>
+      <h1 className="mb-1 font-serif text-[2rem] leading-tight font-semibold tracking-tight">Tu cuenta</h1>
       <p className="mb-5 text-suave">Con una cuenta tu clóset queda guardado en la nube y puedes verlo en otros dispositivos.</p>
 
       {aviso && AVISOS[aviso] && <p className="mb-4 rounded-xl bg-acento-claro p-3 text-sm">{AVISOS[aviso]}</p>}

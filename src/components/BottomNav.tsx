@@ -16,18 +16,21 @@ const TABS = [
 
 export function BottomNav() {
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-linea bg-papel/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
+    <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-linea/70 bg-papel/90 pb-[env(safe-area-inset-bottom)] backdrop-blur">
       <div className="mx-auto flex max-w-lg">
         {TABS.map((t) => (
           <NavLink
             key={t.to}
             to={t.to}
-            className={({ isActive }) =>
-              `flex flex-1 flex-col items-center gap-0.5 pt-2 pb-1.5 text-[11px] font-medium ${isActive ? 'text-acento' : 'text-suave'}`
-            }
+            className={({ isActive }) => `flex flex-1 flex-col items-center gap-0.5 pt-1.5 pb-1 text-[11px] font-semibold ${isActive ? 'text-acento' : 'text-suave'}`}
           >
-            {t.icono}
-            {t.label}
+            {({ isActive }) => (
+              <>
+                {/* la pestaña activa lleva una cápsula detrás del ícono, como en iOS */}
+                <span className={`flex h-8 w-14 items-center justify-center rounded-full transition-colors ${isActive ? 'bg-acento-claro' : ''}`}>{t.icono}</span>
+                {t.label}
+              </>
+            )}
           </NavLink>
         ))}
       </div>

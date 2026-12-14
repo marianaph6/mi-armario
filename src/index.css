@@ -1,15 +1,18 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-crema: #faf6f0;
+  /* paleta "mora": papel de seda frío, tinta berenjena y un acento de mora */
+  --color-fondo: #f4f1f5;
   --color-papel: #ffffff;
-  --color-tinta: #2b2420;
-  --color-suave: #7d726a;
-  --color-linea: #e9e1d6;
-  --color-acento: #b8532f;
-  --color-acento-osc: #9a4325;
-  --color-acento-claro: #f6e3d9;
+  --color-tinta: #261c2c;
+  --color-suave: #766b7d;
+  --color-linea: #e7e1ea;
+  --color-acento: #8e2f5c;
+  --color-acento-osc: #712449;
+  --color-acento-claro: #f6e6ef;
   --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+  /* la serif del iPhone (New York): títulos con aire de revista, sin descargar fuentes */
+  --font-serif: ui-serif, 'New York', 'Iowan Old Style', Georgia, serif;
 }
 
 html,
@@ -20,7 +23,7 @@ body,
 
 body {
   margin: 0;
-  background: var(--color-crema);
+  background: var(--color-fondo);
   color: var(--color-tinta);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;

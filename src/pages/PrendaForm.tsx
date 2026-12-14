@@ -12,9 +12,9 @@ import { CATEGORIAS, CLIMAS, COLORES, ESTADOS, OCASIONES } from '../logic/catalo
 function Campo({ titulo, ayuda, children }: { titulo: string; ayuda?: string; children: ReactNode }) {
   return (
     <section>
-      <h2 className="mb-2 text-sm font-semibold tracking-wide text-suave uppercase">
+      <h2 className="mb-2 text-[15px] font-semibold text-tinta">
         {titulo}
-        {ayuda && <span className="ml-2 font-normal tracking-normal normal-case">{ayuda}</span>}
+        {ayuda && <span className="ml-2 text-sm font-normal text-suave">{ayuda}</span>}
       </h2>
       {children}
     </section>
@@ -138,7 +138,7 @@ export function PrendaForm() {
         <button type="button" onClick={() => navigate('/closet')} className="-ml-2 px-2 py-2 text-acento">
           ‹ Clóset
         </button>
-        <h1 className="text-lg font-semibold">{editId !== undefined ? 'Editar prenda' : 'Nueva prenda'}</h1>
+        <h1 className="font-serif text-xl font-semibold">{editId !== undefined ? 'Editar prenda' : 'Nueva prenda'}</h1>
         {editId !== undefined ? (
           <button type="button" onClick={eliminar} className="-mr-2 px-2 py-2 text-red-700">
             Eliminar
@@ -246,7 +246,7 @@ export function PrendaForm() {
         </Campo>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-linea bg-crema/95 px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] backdrop-blur">
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-linea bg-fondo/95 px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] backdrop-blur">
         <div className="mx-auto max-w-lg">
           {(error || aviso || falta) && (
             <p className={`mb-2 text-center text-sm ${error ? 'text-red-700' : aviso ? 'text-green-700' : 'text-suave'}`}>

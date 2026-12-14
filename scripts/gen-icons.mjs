@@ -1,8 +1,8 @@
-// Genera los íconos PNG de la app (gancho blanco sobre fondo terracota).
+// Genera los íconos PNG de la app (gancho blanco sobre fondo mora).
 import { deflateSync } from 'node:zlib'
 import { writeFileSync } from 'node:fs'
 
-const BG = [184, 83, 47]
+const BG = [142, 47, 92]
 const FG = [255, 250, 244]
 
 function distSeg(px, py, ax, ay, bx, by) {

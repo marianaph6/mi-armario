@@ -1,3 +1,5 @@
+import { useEffect, useRef } from 'react'
+
 interface Opcion<T extends string> {
   id: T
   label: string
@@ -14,8 +16,14 @@ interface Props<T extends string> {
 }
 
 export function Chips<T extends string>({ opciones, seleccion, onToggle, enFila, tamano = 'md' }: Props<T>) {
+  const fila = useRef<HTMLDivElement>(null)
+  // en una fila con scroll, la opción elegida al abrir queda a la vista
+  useEffect(() => {
+    const el = fila.current?.querySelector<HTMLElement>('[aria-pressed="true"]')
+    if (enFila && el && fila.current) fila.current.scrollLeft = el.offsetLeft - fila.current.clientWidth / 2 + el.clientWidth / 2
+  }, [])
   return (
-    <div className={enFila ? 'sin-barra -mx-4 flex gap-2 overflow-x-auto px-4' : 'flex flex-wrap gap-2'}>
+    <div ref={fila} className={enFila ? 'sin-barra relative -mx-4 flex gap-2 overflow-x-auto px-4' : 'flex flex-wrap gap-2'}>
       {opciones.map((o) => {
         const activo = seleccion.includes(o.id)
         return (
