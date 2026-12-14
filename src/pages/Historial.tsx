@@ -53,7 +53,7 @@ export function Historial() {
       <Link to="/mas" className="-ml-2 inline-block px-2 py-2 text-acento">
         ‹ Más
       </Link>
-      <h1 className="mb-1 text-3xl font-bold tracking-tight">Historial</h1>
+      <h1 className="mb-1 font-serif text-[2rem] leading-tight font-semibold tracking-tight">Historial</h1>
       <p className="mb-4 text-suave">Lo que te pusiste cada día. Si olvidaste registrar algún día, agrégalo aquí.</p>
 
       <Link

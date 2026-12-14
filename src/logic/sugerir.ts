@@ -16,6 +16,8 @@ export interface Entrada {
   outfits: Outfit[]
   usos: RegistroUso[]
   ocasion: Ocasion
+  /** cómo está el día; sin valor = templado */
+  clima?: 'calor' | 'frio'
   ahora?: Date
   /** generador aleatorio 0..1 (se puede fijar en pruebas) */
   azar?: () => number
@@ -72,24 +74,25 @@ export function armonia(combo: { colores: string[] }[]): { puntos: number; idea?
 
 export const clave = (ids: number[]) => [...ids].sort((a, b) => a - b).join('-')
 
-const disponibles = (prendas: PrendaLogica[], ocasion: Ocasion) =>
-  prendas.filter((p) => p.estado === 'limpia' && p.ocasiones.includes(ocasion))
+// con calor no salen prendas marcadas para frío, y al revés
+const disponibles = (prendas: PrendaLogica[], ocasion: Ocasion, clima?: Entrada['clima']) =>
+  prendas.filter((p) => p.estado === 'limpia' && p.ocasiones.includes(ocasion) && (!clima || p.clima === 'todo' || p.clima === clima))
 
 /** Si no se puede armar nada, dice qué tipos de prenda limpia faltan para esa ocasión. */
-export function queFalta(prendas: PrendaLogica[], ocasion: Ocasion): Categoria[] {
-  const d = disponibles(prendas, ocasion)
+export function queFalta(prendas: PrendaLogica[], ocasion: Ocasion, clima?: Entrada['clima']): Categoria[] {
+  const d = disponibles(prendas, ocasion, clima)
   const hay = (c: Categoria) => d.some((p) => p.categoria === c)
   if (hay('enterizo') || (hay('superior') && hay('inferior')) || (ocasion === 'playa' && hay('bano'))) return []
   return (['superior', 'inferior'] as const).filter((c) => !hay(c))
 }
 
-export function sugerir({ prendas, outfits, usos, ocasion, ahora = new Date(), azar = Math.random, cuantas = 10 }: Entrada): Sugerencia[] {
+export function sugerir({ prendas, outfits, usos, ocasion, clima, ahora = new Date(), azar = Math.random, cuantas = 10 }: Entrada): Sugerencia[] {
   const hoy = new Date(ahora).setHours(0, 0, 0, 0)
   const diasSinUsar = (p: PrendaLogica) =>
     p.ultimoUso ? Math.min(DIAS_TOPE, Math.max(0, Math.floor((hoy - new Date(p.ultimoUso).setHours(0, 0, 0, 0)) / DIA))) : DIAS_TOPE
 
   const porId = new Map(prendas.map((p) => [p.id, p]))
-  const limpias = disponibles(prendas, ocasion)
+  const limpias = disponibles(prendas, ocasion, clima)
   // si hay muchas prendas, se combinan solo las que llevan más tiempo guardadas
   const grupo = (c: Categoria) =>
     limpias
@@ -104,7 +107,7 @@ export function sugerir({ prendas, outfits, usos, ocasion, ahora = new Date(), a
   const banos = ocasion === 'playa' ? grupo('bano') : []
   const cubre = (p: PrendaLogica) => CUBRE_BANO.has(p.subtipo ?? '')
   const calzados = ocasion === 'casa' ? [] : grupo('calzado')
-  const capas = (ocasion === 'playa' ? banos.filter(cubre) : CON_CAPA.includes(ocasion) ? grupo('abrigo') : []).slice(0, MAX_CAPAS)
+  const capas = (ocasion === 'playa' ? banos.filter(cubre) : CON_CAPA.includes(ocasion) && clima !== 'calor' ? grupo('abrigo') : []).slice(0, MAX_CAPAS)
 
   const bases: PrendaLogica[][] = [
     ...superiores.flatMap((s) => inferiores.map((i) => [s, i])),
@@ -129,6 +132,19 @@ export function sugerir({ prendas, outfits, usos, ocasion, ahora = new Date(), a
     if (!combos.has(k)) combos.set(k, piezas as PrendaLogica[])
   }
 
+  // tu gusto: prendas que ya combinaste en outfits guardados se atraen (las favoritas, el doble)
+  const pares = new Map<string, number>()
+  for (const o of outfits) {
+    const ids = [...o.prendaIds].sort((a, b) => a - b)
+    ids.forEach((a, i) => ids.slice(i + 1).forEach((b) => pares.set(`${a}-${b}`, (pares.get(`${a}-${b}`) ?? 0) + (o.favorito ? 2 : 1))))
+  }
+  const afinidad = (combo: PrendaLogica[]) => {
+    const ids = combo.map((p) => p.id).sort((a, b) => a - b)
+    let total = 0
+    ids.forEach((a, i) => ids.slice(i + 1).forEach((b) => (total += pares.get(`${a}-${b}`) ?? 0)))
+    return Math.min(1.2, total * 0.35)
+  }
+
   const desde = hoy - DIAS_SIN_REPETIR * DIA
   const recientes = new Set(usos.filter((u) => u.fecha.getTime() >= desde).map((u) => clave(u.prendaIds)))
   const usadasHoy = new Set(usos.filter((u) => u.fecha.getTime() >= hoy).flatMap((u) => u.prendaIds))
@@ -143,8 +159,9 @@ export function sugerir({ prendas, outfits, usos, ocasion, ahora = new Date(), a
     // estilo: lo deportivo no va con lo formal (leggings con tacones)
     const subtipos = combo.map((p) => p.subtipo ?? '')
     if (subtipos.some((s) => DEPORTIVO.has(s)) && subtipos.some((s) => FORMAL.has(s))) puntaje -= 2
-    // la capa es una variación, no algo que siempre deba ir
-    if (combo.some((p) => p.categoria === 'abrigo' || cubre(p))) puntaje -= 0.3
+    // la capa es una variación, salvo con frío, que es casi obligatoria
+    if (combo.some((p) => p.categoria === 'abrigo' || cubre(p))) puntaje += clima === 'frio' ? 1.2 : -0.3
+    if (!guardados.has(k)) puntaje += afinidad(combo)
     // un poco de azar para que "Otra opción" muestre cosas distintas cada vez
     puntaje += azar() * 0.5
     if (combo.some((p) => p.clima === 'calor') && combo.some((p) => p.clima === 'frio')) puntaje -= 2
@@ -185,7 +202,14 @@ export function sugerir({ prendas, outfits, usos, ocasion, ahora = new Date(), a
   const accUsados = new Map<number, number>()
   const completar = (combo: PrendaLogica[]) => {
     const extra: PrendaLogica[] = []
-    const valor = (a: PrendaLogica) => armonia([...combo, a]).puntos + diasSinUsar(a) / DIAS_TOPE + azar() * 0.5 - (accUsados.get(a.id) ?? 0)
+    // zapatos y accesorio del mismo color (por ejemplo, botines y cinturón café) se ven pensados
+    const zapatos = new Set(combo.filter((p) => p.categoria === 'calzado').flatMap((p) => p.colores))
+    const valor = (a: PrendaLogica) =>
+      armonia([...combo, a]).puntos +
+      (a.colores.some((c) => zapatos.has(c)) ? 0.4 : 0) +
+      diasSinUsar(a) / DIAS_TOPE +
+      azar() * 0.5 -
+      (accUsados.get(a.id) ?? 0)
     for (const { a } of accesorios.map((a) => ({ a, v: valor(a) })).sort((x, y) => y.v - x.v)) {
       if (extra.length >= cuantosAcc) break
       if (a.subtipo && extra.some((e) => e.subtipo === a.subtipo)) continue

@@ -70,7 +70,7 @@ export function RegistroPasado() {
         <button type="button" onClick={volver} className="-ml-2 px-2 py-2 text-acento">
           ‹ Volver
         </button>
-        <h1 className="text-lg font-semibold">Registrar un día pasado</h1>
+        <h1 className="font-serif text-xl font-semibold">Registrar un día pasado</h1>
         <span className="w-16" />
       </header>
 
@@ -82,7 +82,7 @@ export function RegistroPasado() {
             value={dia}
             max={hoy}
             onChange={(e) => setDia(e.target.value)}
-            className="rounded-xl border border-linea bg-crema px-3 py-2 outline-none focus:border-tinta"
+            className="rounded-xl border border-linea bg-fondo px-3 py-2 outline-none focus:border-tinta"
           />
         </label>
 
@@ -97,7 +97,7 @@ export function RegistroPasado() {
 
         {guardados.length > 0 && (
           <section>
-            <h2 className="mb-2 text-sm font-semibold tracking-wide text-suave uppercase">¿Fue uno de tus outfits?</h2>
+            <h2 className="mb-2 font-serif text-lg font-semibold text-tinta">¿Fue uno de tus outfits?</h2>
             <ul className="sin-barra -mx-4 flex gap-2 overflow-x-auto px-4">
               {guardados.map((o) => (
                 <li key={o.id} className="w-24 shrink-0">
@@ -108,7 +108,7 @@ export function RegistroPasado() {
                       setSeleccion(o.prendaIds)
                       setOutfitId(o.id)
                     }}
-                    className={`block w-full rounded-xl ${outfitId === o.id ? 'ring-2 ring-acento ring-offset-2 ring-offset-crema' : ''}`}
+                    className={`block w-full rounded-xl ${outfitId === o.id ? 'ring-2 ring-acento ring-offset-2 ring-offset-fondo' : ''}`}
                   >
                     <Collage prendas={prendasDe(o.prendaIds, porId)} />
                   </button>
@@ -137,7 +137,7 @@ export function RegistroPasado() {
         )}
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-linea bg-crema/95 px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] backdrop-blur">
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-linea bg-fondo/95 px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] backdrop-blur">
         <div className="mx-auto max-w-lg">
           {(error || falta) && <p className={`mb-2 text-center text-sm ${error ? 'text-red-700' : 'text-suave'}`}>{error ?? falta}</p>}
           <button

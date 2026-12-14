@@ -1,25 +1,55 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { Chips } from '../components/Chips'
 import { Collage } from '../components/Collage'
 import { FotoPrenda } from '../components/FotoPrenda'
 import { Sugerencia } from '../components/Sugerencia'
 import { deshacerUso, registrarUso } from '../db/acciones'
-import { db, type Outfit } from '../db/schema'
+import { db, type Ocasion, type Outfit } from '../db/schema'
 import { DIAS_AVISO, diasSinRespaldo } from '../logic/backup'
 import { haceCuanto, hora, inicioDeHoy } from '../lib/fechas'
 import { prendasDe, usePrendasPorId } from '../lib/usePrendas'
 import { ESTADOS, OCASIONES, categoriaDe, ocasionDe } from '../logic/catalogo'
 
+type Clima = 'calor' | 'frio' | undefined
+const CLIMAS_DIA: { id: Clima; label: string }[] = [
+  { id: 'calor', label: '☀️ Calor' },
+  { id: undefined, label: '🌤️ Templado' },
+  { id: 'frio', label: '❄️ Frío' },
+]
+
+// el clima elegido vale solo por hoy: mañana vuelve a "templado"
+const CLAVE_CLIMA = 'clima-del-dia'
+const hoyISO = () => new Date().toLocaleDateString('sv')
+function leerClima(): Clima {
+  try {
+    const g = JSON.parse(localStorage.getItem(CLAVE_CLIMA) ?? 'null')
+    return g?.dia === hoyISO() ? g.clima : undefined
+  } catch {
+    return undefined
+  }
+}
+function guardarClima(clima: Clima) {
+  try {
+    localStorage.setItem(CLAVE_CLIMA, JSON.stringify({ dia: hoyISO(), clima }))
+  } catch {
+    // sin almacenamiento: el clima dura mientras la app está abierta
+  }
+}
 
 export function Hoy() {
   const [params, setParams] = useSearchParams()
   const param = params.get('ocasion')
-  const ocasion = OCASIONES.find((o) => o.id === param)?.id
+  const [clima, setClima] = useState<Clima>(leerClima)
 
   const porId = usePrendasPorId()
   const todos = useLiveQuery(() => db.outfits.toArray(), [])
   const usosRecientes = useLiveQuery(() => db.usos.where('fecha').aboveOrEqual(new Date(inicioDeHoy().getTime() - 8 * 86_400_000)).toArray(), [])
+  // sin ocasión elegida, se abre con la que más usas: así ves un outfit apenas entras
+  const frecuencia = (o: Ocasion) => usosRecientes?.filter((u) => u.ocasion === o).length ?? 0
+  const masUsada = [...OCASIONES].sort((a, b) => frecuencia(b.id) - frecuencia(a.id))[0]
+  const ocasion = OCASIONES.find((o) => o.id === param)?.id ?? (usosRecientes?.length ? masUsada.id : 'casa')
   const outfits = todos?.filter((o) => o.ocasion === ocasion)
   const usosHoy = usosRecientes?.filter((u) => u.fecha >= inicioDeHoy()).sort((a, b) => b.fecha.getTime() - a.fecha.getTime())
   const sinRespaldo = useLiveQuery(diasSinRespaldo, []) ?? 0
@@ -41,25 +71,52 @@ export function Hoy() {
 
   return (
     <>
-      <header className="mb-5">
+      <header className="mb-4">
         <p className="text-sm text-suave first-letter:uppercase">{fecha}</p>
-        <h1 className="text-3xl font-bold tracking-tight">¿Qué me pongo?</h1>
+        <h1 className="font-serif text-[2.1rem] leading-tight font-semibold tracking-tight">¿Qué me pongo?</h1>
       </header>
 
       {sinRespaldo > DIAS_AVISO && (
-        <Link to="/mas" className="mb-5 flex items-center gap-3 rounded-2xl bg-acento-claro p-3 text-sm">
-          <span className="text-2xl">💾</span>
-          <span className="flex-1">
-            <span className="block font-semibold">Haz una copia de seguridad</span>
-            Llevas {sinRespaldo} días sin guardar una copia de tu clóset.
-          </span>
-          <span className="text-xl text-suave">›</span>
+        <Link to="/mas" className="mb-4 flex items-center gap-2 rounded-full bg-acento-claro px-4 py-2 text-sm text-acento-osc">
+          <span aria-hidden>💾</span>
+          <span className="flex-1">Llevas {sinRespaldo} días sin copia de seguridad</span>
+          <span aria-hidden>›</span>
         </Link>
       )}
 
+      <div className="space-y-3">
+        <Chips
+          opciones={OCASIONES}
+          seleccion={[ocasion]}
+          onToggle={(id) => {
+            setRecien(undefined)
+            setParams({ ocasion: id }, { replace: true })
+          }}
+          enFila
+        />
+        <div className="flex rounded-full bg-linea/60 p-0.5 text-sm" role="radiogroup" aria-label="Cómo está el día">
+          {CLIMAS_DIA.map((c) => (
+            <button
+              key={c.label}
+              type="button"
+              role="radio"
+              aria-checked={clima === c.id}
+              onClick={() => (setClima(c.id), guardarClima(c.id))}
+              className={`flex-1 rounded-full py-1.5 font-medium transition-colors ${clima === c.id ? 'bg-papel text-tinta shadow-sm' : 'text-suave'}`}
+            >
+              {c.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {ocasion && porId && todos && outfits && usosRecientes && (
+        <section className="mt-5">
+          <Sugerencia key={`${ocasion}-${clima}`} ocasion={ocasion} clima={clima} porId={porId} outfits={todos} usos={usosRecientes} />
+
       {porId && usosHoy && usosHoy.length > 0 && (
-        <section className="mb-5 rounded-2xl border border-linea bg-papel p-3">
-          <h2 className="mb-2 text-sm font-semibold tracking-wide text-suave uppercase">Hoy te pusiste</h2>
+        <section className="mt-6 rounded-2xl border border-linea bg-papel p-3">
+          <h2 className="mb-2 font-serif text-lg font-semibold text-tinta">Hoy te pusiste</h2>
           <ul className="space-y-3">
             {usosHoy.map((u) => (
               <li key={u.id} className="flex items-center gap-3">
@@ -88,45 +145,10 @@ export function Hoy() {
         </section>
       )}
 
-      <div className="grid grid-cols-4 gap-2">
-        {OCASIONES.map((o) => {
-          const activo = o.id === ocasion
-          return (
-            <button
-              key={o.id}
-              type="button"
-              aria-pressed={activo}
-              onClick={() => {
-                setRecien(undefined)
-                setParams(activo ? {} : { ocasion: o.id }, { replace: true })
-              }}
-              className={`rounded-2xl border py-3 text-center transition-colors ${
-                activo ? 'border-tinta bg-tinta text-white' : 'border-linea bg-papel active:bg-linea'
-              }`}
-            >
-              <div className="text-2xl">{o.emoji}</div>
-              <div className="mt-1 text-[13px] font-semibold">{o.label}</div>
-            </button>
-          )
-        })}
-      </div>
-
-      {!ocasion && (
-        <>
-          <p className="mt-10 text-center text-suave">Elige para qué te vas a vestir.</p>
-          <Link to="/historial/nuevo" className="mt-6 block py-2 text-center text-sm font-medium text-acento">
-            ¿Olvidaste registrar otro día? Agrégalo
-          </Link>
-        </>
-      )}
-
-      {ocasion && porId && todos && outfits && usosRecientes && (
-        <section className="mt-5">
-          <Sugerencia key={ocasion} ocasion={ocasion} porId={porId} outfits={todos} usos={usosRecientes} />
 
           {ordenados.length > 0 && (
             <>
-              <h2 className="mt-7 mb-2 text-sm font-semibold tracking-wide text-suave uppercase">Tus outfits guardados</h2>
+              <h2 className="mt-7 mb-2 font-serif text-lg font-semibold text-tinta">Tus outfits guardados</h2>
               <ul className="space-y-3">
                 {ordenados.map((o) => {
                   const prendas = prendasDe(o.prendaIds, porId)
@@ -169,6 +191,9 @@ export function Hoy() {
 
           <Link to={`/outfits/nuevo?ocasion=${ocasion}&desde=hoy`} className="mt-4 block py-2 text-center text-sm font-medium text-acento">
             + Armar un outfit de {ocasionDe(ocasion).label.toLowerCase()}
+          </Link>
+          <Link to="/historial/nuevo" className="block py-2 text-center text-sm text-suave">
+            ¿Olvidaste registrar otro día? Agrégalo
           </Link>
         </section>
       )}

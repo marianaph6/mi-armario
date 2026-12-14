@@ -31,7 +31,7 @@ export function Ayuda() {
       <Link to="/mas" className="-ml-1 text-acento">
         ‹ Más
       </Link>
-      <h1 className="mt-1 mb-4 text-3xl font-bold tracking-tight">Instalar y widget</h1>
+      <h1 className="mt-1 mb-4 font-serif text-[2rem] leading-tight font-semibold tracking-tight">Instalar y widget</h1>
 
       <div className="space-y-4">
         <Pasos titulo="1. Instalar en la pantalla de inicio">

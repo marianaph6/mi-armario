@@ -22,7 +22,7 @@ export function Outfits() {
   return (
     <>
       <header className="mb-4 flex items-end justify-between">
-        <h1 className="text-3xl font-bold tracking-tight">Outfits</h1>
+        <h1 className="font-serif text-[2rem] leading-tight font-semibold tracking-tight">Outfits</h1>
         {outfits && outfits.length > 0 && <p className="pb-1 text-sm text-suave">{outfits.length} guardados</p>}
       </header>
 

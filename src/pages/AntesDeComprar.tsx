@@ -72,12 +72,12 @@ export function AntesDeComprar() {
       <Link to="/mas" className="-ml-1 text-acento">
         ‹ Más
       </Link>
-      <h1 className="mt-1 mb-1 text-3xl font-bold tracking-tight">Antes de comprar</h1>
+      <h1 className="mt-1 mb-1 font-serif text-[2rem] leading-tight font-semibold tracking-tight">Antes de comprar</h1>
       <p className="mb-5 text-suave">Dime qué estás pensando comprar y reviso tu clóset.</p>
 
       <div className="space-y-5">
         <section>
-          <h2 className="mb-2 text-sm font-semibold tracking-wide text-suave uppercase">¿Qué es?</h2>
+          <h2 className="mb-2 font-serif text-lg font-semibold text-tinta">¿Qué es?</h2>
           <Chips
             opciones={CATEGORIAS}
             seleccion={categoria ? [categoria] : []}
@@ -102,14 +102,14 @@ export function AntesDeComprar() {
         {categoria && (
           <>
             <section>
-              <h2 className="mb-2 text-sm font-semibold tracking-wide text-suave uppercase">
+              <h2 className="mb-2 font-serif text-lg font-semibold text-tinta">
                 ¿De qué color? {color && <span className="font-normal normal-case">{colorDe(color)?.label}</span>}
               </h2>
               <Colores seleccion={color ? [color] : []} onToggle={(c) => setColor(color === c ? undefined : c)} />
             </section>
 
             <section>
-              <h2 className="mb-2 text-sm font-semibold tracking-wide text-suave uppercase">
+              <h2 className="mb-2 font-serif text-lg font-semibold text-tinta">
                 ¿Para qué? <span className="font-normal normal-case">opcional</span>
               </h2>
               <Chips opciones={OCASIONES} seleccion={ocasion ? [ocasion] : []} onToggle={(o) => setOcasion(ocasion === o ? undefined : o)} tamano="sm" />
@@ -156,7 +156,7 @@ export function AntesDeComprar() {
         )}
 
         <section>
-          <h2 className="mb-2 text-sm font-semibold tracking-wide text-suave uppercase">Lista de deseos</h2>
+          <h2 className="mb-2 font-serif text-lg font-semibold text-tinta">Lista de deseos</h2>
           {deseos.length === 0 ? (
             <p className="text-sm text-suave">Aquí quedará lo que quieras comprar más adelante.</p>
           ) : (

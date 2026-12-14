@@ -14,7 +14,7 @@ export function Colores({ seleccion, onToggle, ids }: { seleccion: readonly stri
             aria-pressed={activo}
             title={c.label}
             onClick={() => onToggle(c.id)}
-            className={`h-10 w-10 rounded-full border border-black/10 transition-shadow ${activo ? 'ring-2 ring-tinta ring-offset-2 ring-offset-crema' : ''}`}
+            className={`h-10 w-10 rounded-full border border-black/10 transition-shadow ${activo ? 'ring-2 ring-tinta ring-offset-2 ring-offset-fondo' : ''}`}
             style={{ background: c.hex }}
           />
         )

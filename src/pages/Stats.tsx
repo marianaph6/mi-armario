@@ -72,7 +72,7 @@ export function Stats() {
       <Link to="/mas" className="-ml-1 text-acento">
         ‹ Más
       </Link>
-      <h1 className="mt-1 mb-4 text-3xl font-bold tracking-tight">Estadísticas</h1>
+      <h1 className="mt-1 mb-4 font-serif text-[2rem] leading-tight font-semibold tracking-tight">Estadísticas</h1>
 
       {prendas.length === 0 ? (
         <p className="mt-16 text-center text-suave">Agrega prendas a tu clóset para ver tus estadísticas.</p>
@@ -85,7 +85,7 @@ export function Stats() {
               { n: usos.length, label: 'usos registrados' },
             ].map((x) => (
               <div key={x.label} className="rounded-2xl border border-linea bg-papel px-2 py-3">
-                <p className="text-2xl font-bold tabular-nums">{x.n}</p>
+                <p className="font-serif text-3xl font-semibold tabular-nums">{x.n}</p>
                 <p className="text-xs text-suave">{x.label}</p>
               </div>
             ))}
@@ -94,7 +94,7 @@ export function Stats() {
           <section className="rounded-2xl border border-linea bg-papel p-4">
             <div className="flex items-baseline justify-between">
               <h2 className="font-semibold">Rotación de {mes}</h2>
-              <p className="text-2xl font-bold tabular-nums">{rotacion}%</p>
+              <p className="font-serif text-3xl font-semibold tabular-nums">{rotacion}%</p>
             </div>
             <div className="mt-2 h-3 overflow-hidden rounded-full bg-linea">
               <div className="h-full rounded-full bg-acento" style={{ width: `${rotacion}%` }} />
