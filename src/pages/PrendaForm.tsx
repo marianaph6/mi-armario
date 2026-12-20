@@ -1,13 +1,16 @@
+import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { Chips } from '../components/Chips'
 import { Colores } from '../components/Colores'
+import { FotoPrenda } from '../components/FotoPrenda'
 import { useObjectUrl } from '../lib/useObjectUrl'
 import { db, type Categoria, type Clima, type Estado, type Ocasion, type Prenda } from '../db/schema'
 import { eliminarPrenda } from '../db/acciones'
 import { contadorDias } from '../lib/fechas'
 import { prepararFoto } from '../lib/imagen'
-import { CATEGORIAS, CLIMAS, COLORES, ESTADOS, OCASIONES, activa } from '../logic/catalogo'
+import { prendasDe, usePrendasPorId } from '../lib/usePrendas'
+import { CATEGORIAS, CLIMAS, COLORES, ESTADOS, OCASIONES, activa, categoriaDe, ocasionDe } from '../logic/catalogo'
 
 function Campo({ titulo, ayuda, children }: { titulo: string; ayuda?: string; children: ReactNode }) {
   return (
@@ -59,6 +62,9 @@ export function PrendaForm() {
   const sinGuardar =
     editId === undefined ? fotos !== null || cola.length > 0 : fotoNueva || huella({ categoria: categoria ?? undefined, subtipo, colores, ocasiones, clima, estado, nombre, notas }) !== original
   const puedeSalir = () => !sinGuardar || confirm('¿Salir sin guardar los cambios?')
+
+  const porId = usePrendasPorId()
+  const usos = useLiveQuery(() => (editId === undefined ? [] : db.usos.where('prendaIds').equals(editId).reverse().sortBy('fecha')), [editId])
 
   const vista = useObjectUrl(fotos?.foto)
 
@@ -289,6 +295,28 @@ export function PrendaForm() {
             className="mt-2 w-full rounded-xl border border-linea bg-papel px-4 py-3 outline-none focus:border-tinta"
           />
         </Campo>
+
+        {porId && usos && usos.length > 0 && (
+          <Campo titulo="Últimas veces que la usaste">
+            <ul className="space-y-3">
+              {usos.slice(0, 5).map((u) => (
+                <li key={u.id} className="flex items-center gap-3">
+                  <ul className="flex min-w-0 flex-1 gap-1.5 overflow-hidden">
+                    {prendasDe(u.prendaIds, porId).map((p) => (
+                      <li key={p.id} className="shrink-0">
+                        <FotoPrenda blob={p.miniatura} alt={p.nombre || p.subtipo || categoriaDe(p.categoria).label} className="h-14 w-11 rounded-md" />
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="shrink-0 text-right text-xs text-suave">
+                    <span className="block font-medium text-tinta">{ocasionDe(u.ocasion).label}</span>
+                    {u.fecha.toLocaleDateString('es', { day: 'numeric', month: 'short', year: 'numeric' })}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </Campo>
+        )}
       </div>
 
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-linea bg-fondo/95 px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] backdrop-blur">

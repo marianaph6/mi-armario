@@ -6,7 +6,7 @@ import { Chips } from '../components/Chips'
 import { cambiarEstado, eliminarPrendas, guardarDiasLavado, leerLavado } from '../db/acciones'
 import { db, type Estado, type Prenda } from '../db/schema'
 import { haceCuanto } from '../lib/fechas'
-import { ESTADOS, categoriaDe, estadoDe } from '../logic/catalogo'
+import { ESTADOS, categoriaDe } from '../logic/catalogo'
 import { olvidadas } from '../logic/estado'
 import { DIAS_SEMANA, proximoLavado } from '../logic/lavado'
 
@@ -124,7 +124,7 @@ export function EstadoRopa() {
           <section key={e.id} className="mt-6">
             <div className="mb-1 flex items-center justify-between">
               <h2 className="font-semibold">
-                {e.emoji} {e.label} <span className="font-normal text-suave">({lista.length})</span>
+                {e.label} <span className="font-normal text-suave">({lista.length})</span>
               </h2>
               {lista.length > 1 && (
                 <button type="button" onClick={() => ejecutar(e.id, lista.map((p) => p.id))} className="text-sm font-semibold text-acento">
@@ -153,7 +153,7 @@ export function EstadoRopa() {
             {candidatas.map((p) => (
               <Fila key={p.id} p={p} detalle={p.ultimoUso ? `Usada ${haceCuanto(p.ultimoUso)}` : 'Nunca usada'}>
                 <button type="button" onClick={() => cambiarEstado([p.id], 'donar')} className={botonChico} aria-label={`Marcar ${nombreDe(p)} para donar`}>
-                  {estadoDe('donar').emoji} Donar
+                  Donar
                 </button>
               </Fila>
             ))}
