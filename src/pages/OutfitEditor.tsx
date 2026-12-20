@@ -75,8 +75,8 @@ export function OutfitEditor() {
   const alternar = (pid: number) => setSeleccion((s) => (s.includes(pid) ? s.filter((x) => x !== pid) : [...s, pid]))
 
   return (
-    <div className="mx-auto min-h-full max-w-lg px-4 pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-[calc(env(safe-area-inset-bottom)+7.5rem)]">
-      <header className="mb-4 flex items-center justify-between">
+    <div className="mx-auto min-h-full max-w-lg px-4 pb-[calc(env(safe-area-inset-bottom)+7.5rem)]">
+      <header className="encabezado flex items-center justify-between">
         <button type="button" onClick={volver} className="-ml-2 px-2 py-2 text-acento">
           ‹ Volver
         </button>

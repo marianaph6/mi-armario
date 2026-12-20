@@ -69,10 +69,12 @@ export function AntesDeComprar() {
 
   return (
     <>
-      <Link to="/mas" className="-ml-1 text-acento">
-        ‹ Más
-      </Link>
-      <h1 className="mt-1 mb-1 font-serif text-[2.1rem] leading-tight tracking-tight">Antes de comprar</h1>
+      <header className="encabezado">
+        <Link to="/mas" className="-ml-2 inline-block px-2 py-1 text-acento">
+          ‹ Más
+        </Link>
+        <h1 className="font-serif text-[2.1rem] leading-tight tracking-tight">Antes de comprar</h1>
+      </header>
       <p className="mb-5 text-suave">Dime qué estás pensando comprar y reviso tu clóset.</p>
 
       <div className="space-y-5">

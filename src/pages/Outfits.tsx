@@ -21,7 +21,7 @@ export function Outfits() {
 
   return (
     <>
-      <header className="mb-4 flex items-end justify-between">
+      <header className="encabezado flex items-end justify-between">
         <h1 className="font-serif text-[2.1rem] leading-tight tracking-tight">Outfits</h1>
         {outfits && outfits.length > 0 && <p className="pb-1 text-sm text-suave">{outfits.length} guardados</p>}
       </header>

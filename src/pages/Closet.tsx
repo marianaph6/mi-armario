@@ -142,7 +142,7 @@ export function Closet() {
 
   return (
     <>
-      <header className="mb-4 flex items-end justify-between">
+      <header className="encabezado flex items-end justify-between">
         <h1 className="font-serif text-[2.1rem] leading-tight tracking-tight">Mi clóset</h1>
         {total > 0 && (
           <p className="flex items-center gap-3 pb-1 text-sm text-suave">

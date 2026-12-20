@@ -69,10 +69,12 @@ export function Stats() {
 
   return (
     <>
-      <Link to="/mas" className="-ml-1 text-acento">
-        ‹ Más
-      </Link>
-      <h1 className="mt-1 mb-4 font-serif text-[2.1rem] leading-tight tracking-tight">Estadísticas</h1>
+      <header className="encabezado">
+        <Link to="/mas" className="-ml-2 inline-block px-2 py-1 text-acento">
+          ‹ Más
+        </Link>
+        <h1 className="font-serif text-[2.1rem] leading-tight tracking-tight">Estadísticas</h1>
+      </header>
 
       {prendas.length === 0 ? (
         <p className="mt-16 text-center text-suave">Agrega prendas a tu clóset para ver tus estadísticas.</p>

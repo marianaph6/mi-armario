@@ -93,12 +93,12 @@ export function Hoy() {
 
   return (
     <>
-      <header className="mb-5">
+      <header className="encabezado">
+        <p className="text-sm text-suave first-letter:uppercase">{fecha}</p>
         <div className="flex items-center justify-between">
-          <p className="text-sm text-suave first-letter:uppercase">{fecha}</p>
+          <h1 className="font-serif text-[2.1rem] leading-tight tracking-tight">¿Qué me pongo?</h1>
           <Desplegable opciones={CLIMAS_DIA} valor={clima} onCambio={(c) => (setClima(c), guardarClima(c))} etiqueta="Cómo está el día" />
         </div>
-        <h1 className="font-serif text-[2.1rem] leading-tight tracking-tight">¿Qué me pongo?</h1>
       </header>
 
       {recordar && (

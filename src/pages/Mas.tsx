@@ -39,7 +39,9 @@ export function Mas() {
 
   return (
     <>
-      <h1 className="mb-4 font-serif text-[2.1rem] leading-tight tracking-tight">Más</h1>
+      <header className="encabezado">
+        <h1 className="font-serif text-[2.1rem] leading-tight tracking-tight">Más</h1>
+      </header>
 
       {/* lista agrupada al estilo de Ajustes del iPhone: menos cajas, más fácil de recorrer */}
       {GRUPOS.map((g) => (

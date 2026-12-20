@@ -77,10 +77,12 @@ export function Cuenta() {
 
   return (
     <>
-      <Link to="/mas" className="-ml-2 inline-block px-2 py-2 text-acento">
-        ‹ Más
-      </Link>
-      <h1 className="mb-1 font-serif text-[2.1rem] leading-tight tracking-tight">Tu cuenta</h1>
+      <header className="encabezado">
+        <Link to="/mas" className="-ml-2 inline-block px-2 py-1 text-acento">
+          ‹ Más
+        </Link>
+        <h1 className="font-serif text-[2.1rem] leading-tight tracking-tight">Tu cuenta</h1>
+      </header>
       <p className="mb-5 text-suave">Con una cuenta tu clóset queda guardado en la nube y puedes verlo en otros dispositivos.</p>
 
       {aviso && AVISOS[aviso] && <p className="mb-4 rounded-xl bg-acento-claro p-3 text-sm">{AVISOS[aviso]}</p>}

@@ -29,10 +29,12 @@ export function Ayuda() {
 
   return (
     <>
-      <Link to="/mas" className="-ml-1 text-acento">
-        ‹ Más
-      </Link>
-      <h1 className="mt-1 mb-4 font-serif text-[2.1rem] leading-tight tracking-tight">Instalar y widget</h1>
+      <header className="encabezado">
+        <Link to="/mas" className="-ml-2 inline-block px-2 py-1 text-acento">
+          ‹ Más
+        </Link>
+        <h1 className="font-serif text-[2.1rem] leading-tight tracking-tight">Instalar y widget</h1>
+      </header>
 
       <div className="space-y-4">
         <Pasos titulo="1. Instalar en la pantalla de inicio">
