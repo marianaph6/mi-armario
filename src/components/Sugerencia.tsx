@@ -31,6 +31,7 @@ export function Sugerencia({ ocasion, clima, porId, outfits, usos }: Props) {
   const [registrado, setRegistrado] = useState(false)
   // tipo que se está viendo en la hoja para elegir prendas; null = cerrada
   const [eligiendo, setEligiendo] = useState<Categoria | 'todas' | null>(null)
+  const [verTodo, setVerTodo] = useState(false)
 
   const etiqueta = ocasionDe(ocasion).label.toLowerCase()
   const actuales = prendasDe(piezas, porId).sort((a, b) => ORDEN.indexOf(a.categoria) - ORDEN.indexOf(b.categoria))
@@ -62,7 +63,11 @@ export function Sugerencia({ ocasion, clima, porId, outfits, usos }: Props) {
         Number(!a.ocasiones.includes(ocasion)) - Number(!b.ocasiones.includes(ocasion)) ||
         (a.ultimoUso?.getTime() ?? 0) - (b.ultimoUso?.getTime() ?? 0),
     )
-  const tipos = [{ id: 'todas' as const, label: 'Todo' }, ...CATEGORIAS.filter((c) => elegibles.some((p) => p.categoria === c.id))]
+  // solo lo marcado para la ocasión (y lo ya elegido), salvo que pida ver todo el clóset
+  const deOcasion = elegibles.filter((p) => p.ocasiones.includes(ocasion) || piezas.includes(p.id))
+  const ocultas = elegibles.length - deOcasion.length
+  const mostradas = verTodo ? elegibles : deOcasion
+  const tipos = [{ id: 'todas' as const, label: 'Todo' }, ...CATEGORIAS.filter((c) => mostradas.some((p) => p.categoria === c.id))]
 
   const hoja = eligiendo && (
     <div key="hoja" className="fixed inset-0 z-30 flex items-end bg-black/40" onClick={() => setEligiendo(null)}>
@@ -73,14 +78,19 @@ export function Sugerencia({ ocasion, clima, porId, outfits, usos }: Props) {
         className="mx-auto flex h-[85%] w-full max-w-lg flex-col rounded-t-3xl bg-fondo px-4 pt-5"
       >
         <div className="mb-3 flex items-baseline justify-between">
-          <h3 className="font-serif text-2xl">Elige tus prendas</h3>
+          <h3 className="font-serif text-2xl">{verTodo ? 'Todo tu clóset' : `Prendas de ${etiqueta}`}</h3>
           <p className="text-sm text-suave" aria-live="polite">
             {piezas.length} {piezas.length === 1 ? 'elegida' : 'elegidas'}
           </p>
         </div>
         <Chips opciones={tipos} seleccion={[eligiendo]} onToggle={setEligiendo} enFila />
         <div className="-mx-4 mt-3 flex-1 space-y-5 overflow-y-auto px-4 pt-1 pb-4">
-          <SelectorPrendas prendas={elegibles.filter((p) => eligiendo === 'todas' || p.categoria === eligiendo)} seleccion={piezas} alternar={alternar} />
+          <SelectorPrendas prendas={mostradas.filter((p) => eligiendo === 'todas' || p.categoria === eligiendo)} seleccion={piezas} alternar={alternar} />
+          {(ocultas > 0 || verTodo) && (
+            <button type="button" onClick={() => (setVerTodo(!verTodo), setEligiendo('todas'))} className="w-full py-2 text-sm font-medium text-acento">
+              {verTodo ? `Ver solo prendas de ${etiqueta}` : `Ver todo el clóset (${ocultas} más)`}
+            </button>
+          )}
         </div>
         <div className="pt-3 pb-[calc(env(safe-area-inset-bottom)+1rem)]">
           <button type="button" onClick={() => setEligiendo(null)} className="w-full rounded-full bg-acento py-3.5 font-semibold text-sobre-acento active:bg-acento-osc">

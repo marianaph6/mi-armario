@@ -9,7 +9,7 @@ import { registrarUso } from '../db/acciones'
 import { db, type Categoria, type Ocasion } from '../db/schema'
 import { inicioDeHoy } from '../lib/fechas'
 import { prendasDe } from '../lib/usePrendas'
-import { CATEGORIAS, OCASIONES } from '../logic/catalogo'
+import { CATEGORIAS, OCASIONES, ocasionDe } from '../logic/catalogo'
 
 /** 'AAAA-MM-DD' en hora local, el formato de <input type="date">. */
 const aTexto = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
@@ -34,13 +34,18 @@ export function RegistroPasado() {
   const [error, setError] = useState<string>()
   const [cat, setCat] = useState<Categoria | 'todas'>('todas')
   const [color, setColor] = useState<string>()
+  const [verTodo, setVerTodo] = useState(false)
 
   if (!prendas || !outfits) return null
 
-  // solo se ofrecen filtros de tipos y colores que existen en el clóset
-  const categorias = OPC_CATEGORIA.filter((c) => c.id === 'todas' || prendas.some((p) => p.categoria === c.id))
-  const colores = [...new Set(prendas.flatMap((p) => p.colores))]
-  const visibles = prendas.filter((p) => (cat === 'todas' || p.categoria === cat) && (!color || p.colores.includes(color)))
+  // con la ocasión elegida salen solo sus prendas (y las ya elegidas), salvo que pida ver todo el clóset
+  const deOcasion = prendas.filter((p) => !ocasion || p.ocasiones.includes(ocasion) || seleccion.includes(p.id))
+  const ocultas = prendas.length - deOcasion.length
+  const mostradas = verTodo ? prendas : deOcasion
+  // solo se ofrecen filtros de tipos y colores que existen entre esas prendas
+  const categorias = OPC_CATEGORIA.filter((c) => c.id === 'todas' || mostradas.some((p) => p.categoria === c.id))
+  const colores = [...new Set(mostradas.flatMap((p) => p.colores))]
+  const visibles = mostradas.filter((p) => (cat === 'todas' || p.categoria === cat) && (!color || p.colores.includes(color)))
 
   const porId = new Map(prendas.map((p) => [p.id, p]))
   const guardados = outfits.filter((o) => o.ocasion === ocasion)
@@ -95,6 +100,10 @@ export function RegistroPasado() {
           onToggle={(o) => {
             setOcasion(o)
             setOutfitId(undefined)
+            // un filtro de la ocasión anterior podría dejar la lista vacía
+            setCat('todas')
+            setColor(undefined)
+            setVerTodo(false)
           }}
         />
 
@@ -135,6 +144,19 @@ export function RegistroPasado() {
               <p className="py-6 text-center text-suave">No hay prendas con esos filtros.</p>
             ) : (
               <SelectorPrendas prendas={visibles} seleccion={seleccion} alternar={alternar} />
+            )}
+            {ocasion && (ocultas > 0 || verTodo) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setVerTodo(!verTodo)
+                  setCat('todas')
+                  setColor(undefined)
+                }}
+                className="w-full py-2 text-sm font-medium text-acento"
+              >
+                {verTodo ? `Ver solo prendas de ${ocasionDe(ocasion).label.toLowerCase()}` : `Ver todo el clóset (${ocultas} más)`}
+              </button>
             )}
           </>
         )}
