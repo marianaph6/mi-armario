@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useMemo, useState } from 'react'
+import { useLayoutEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Chips } from '../components/Chips'
 import { Desplegable } from '../components/Desplegable'
@@ -96,17 +96,25 @@ function ResumenEstado({ prendas }: { prendas: Prenda[] }) {
   const libres = cuenta[0].n
   const pendientes = cuenta.slice(1).filter((e) => e.n > 0)
   return (
-    <Link to="/closet/estado" className="mb-4 block text-sm text-suave">
+    <Link to="/closet/estado" className="block text-sm text-suave">
       {libres} de {prendas.length} disponibles
       {pendientes.map((e) => ` · ${e.n} ${e.corto.toLowerCase()}`)} <span aria-hidden>›</span>
     </Link>
   )
 }
 
+// mientras la app está abierta, recuerda los filtros y por dónde ibas: al volver de una prenda sigues donde estabas
+const recordado: { cat: FiltroCat; ocasion: Ocasion | 'todas'; scroll: number } = { cat: 'todas', ocasion: 'todas', scroll: 0 }
+
 export function Closet() {
   const prendas = useLiveQuery(() => db.prendas.orderBy('creada').reverse().toArray(), [])
-  const [cat, setCat] = useState<FiltroCat>('todas')
-  const [ocasion, setOcasion] = useState<Ocasion | 'todas'>('todas')
+  const [cat, setCat] = useState(recordado.cat)
+  const [ocasion, setOcasion] = useState(recordado.ocasion)
+  const filtrar = (c: FiltroCat, o: Ocasion | 'todas') => {
+    setCat((recordado.cat = c))
+    setOcasion((recordado.ocasion = o))
+    window.scrollTo(0, 0)
+  }
   const [orden, setOrden] = useState<Orden>(() => {
     try {
       return (localStorage.getItem('orden-closet') as Orden) || 'nuevas'
@@ -116,6 +124,7 @@ export function Closet() {
   })
   const ordenar = (o: Orden) => {
     setOrden(o)
+    window.scrollTo(0, 0)
     try {
       localStorage.setItem('orden-closet', o)
     } catch {
@@ -135,6 +144,13 @@ export function Closet() {
     [prendas, cat, ocasion, orden],
   )
 
+  const cargado = prendas !== undefined
+  useLayoutEffect(() => {
+    if (!cargado) return
+    window.scrollTo(0, recordado.scroll)
+    recordado.scroll = 0
+  }, [cargado])
+
   const total = prendas?.length ?? 0
   const todasVisibles = elegidas !== null && visibles.length > 0 && visibles.every((p) => elegidas.includes(p.id))
   // solo se muestran los filtros de tipos que existen en el clóset
@@ -142,15 +158,28 @@ export function Closet() {
 
   return (
     <>
-      <header className="encabezado flex items-end justify-between">
-        <h1 className="font-serif text-[2.1rem] leading-tight tracking-tight">Mi clóset</h1>
+      <header className="encabezado">
+        <div className="flex items-end justify-between">
+          <h1 className="font-serif text-[2.1rem] leading-tight tracking-tight">Mi clóset</h1>
+          {total > 0 && (
+            <p className="flex items-center gap-3 pb-1 text-sm text-suave">
+              {elegidas === null && (visibles.length === total ? `${total} ${total === 1 ? 'prenda' : 'prendas'}` : `${visibles.length} de ${total}`)}
+              <button type="button" onClick={() => setElegidas(elegidas ? null : [])} className="-my-2 py-2 font-semibold text-acento">
+                {elegidas ? 'Listo' : 'Seleccionar'}
+              </button>
+            </p>
+          )}
+        </div>
         {total > 0 && (
-          <p className="flex items-center gap-3 pb-1 text-sm text-suave">
-            {elegidas === null && (visibles.length === total ? `${total} ${total === 1 ? 'prenda' : 'prendas'}` : `${visibles.length} de ${total}`)}
-            <button type="button" onClick={() => setElegidas(elegidas ? null : [])} className="-my-2 py-2 font-semibold text-acento">
-              {elegidas ? 'Listo' : 'Seleccionar'}
-            </button>
-          </p>
+          <>
+            <div className="mt-2">
+              <Chips opciones={categorias} seleccion={[cat]} onToggle={(c) => filtrar(c, ocasion)} enFila tamano="sm" />
+            </div>
+            <div className="flex justify-between">
+              <Desplegable opciones={OPC_OCASION} valor={ocasion} onCambio={(o) => filtrar(cat, o)} etiqueta="Filtrar por ocasión" />
+              <Desplegable opciones={ORDENES} valor={orden} onCambio={ordenar} etiqueta="Ordenar prendas" />
+            </div>
+          </>
         )}
       </header>
 
@@ -168,14 +197,13 @@ export function Closet() {
         <>
           {prendas && <ResumenEstado prendas={prendas} />}
 
-          <Chips opciones={categorias} seleccion={[cat]} onToggle={setCat} enFila tamano="sm" />
-          <div className="mt-2 flex justify-between">
-            <Desplegable opciones={OPC_OCASION} valor={ocasion} onCambio={setOcasion} etiqueta="Filtrar por ocasión" />
-            <Desplegable opciones={ORDENES} valor={orden} onCambio={ordenar} etiqueta="Ordenar prendas" />
-          </div>
-
           {prendas && visibles.length === 0 ? (
-            <p className="mt-16 text-center text-suave">No hay prendas con esos filtros.</p>
+            <div className="mt-16 text-center">
+              <p className="text-suave">No hay prendas con esos filtros.</p>
+              <button type="button" onClick={() => filtrar('todas', 'todas')} className="mt-1 py-2 text-sm font-semibold text-acento">
+                Quitar filtros
+              </button>
+            </div>
           ) : (
             <ul className="mt-3 grid grid-cols-3 gap-x-2 gap-y-3">
               {visibles.map((p) => {
@@ -185,7 +213,13 @@ export function Closet() {
                   <li key={p.id}>
                     <Link
                       to={`/closet/${p.id}`}
-                      onClick={(ev) => elegidas && (ev.preventDefault(), alternar(p.id))}
+                      onClick={(ev) => {
+                        if (!elegidas) recordado.scroll = window.scrollY
+                        else {
+                          ev.preventDefault()
+                          alternar(p.id)
+                        }
+                      }}
                       aria-pressed={elegidas ? marcada : undefined}
                       className={`relative block rounded-xl ${activa(p) || elegidas ? '' : 'opacity-50'} ${marcada ? 'ring-3 ring-acento ring-offset-2 ring-offset-fondo' : ''}`}
                     >

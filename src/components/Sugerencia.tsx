@@ -84,7 +84,7 @@ export function Sugerencia({ ocasion, clima, porId, outfits, usos }: Props) {
           </p>
         </div>
         <Chips opciones={tipos} seleccion={[eligiendo]} onToggle={setEligiendo} enFila />
-        <div className="-mx-4 mt-3 flex-1 space-y-5 overflow-y-auto px-4 pt-1 pb-4">
+        <div className="-mx-4 mt-3 flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 pt-1 pb-4">
           <SelectorPrendas prendas={mostradas.filter((p) => eligiendo === 'todas' || p.categoria === eligiendo)} seleccion={piezas} alternar={alternar} />
           {(ocultas > 0 || verTodo) && (
             <button type="button" onClick={() => (setVerTodo(!verTodo), setEligiendo('todas'))} className="w-full py-2 text-sm font-medium text-acento">

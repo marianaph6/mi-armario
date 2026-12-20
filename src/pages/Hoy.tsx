@@ -106,7 +106,7 @@ export function Hoy() {
           <h2 className="font-serif text-xl">¿Qué te pusiste hoy?</h2>
           <div className="mt-3 flex gap-2">
             <Link
-              to="/historial/nuevo?dia=hoy"
+              to={`/historial/nuevo?dia=hoy&ocasion=${ocasion}`}
               className="flex-[1.4] rounded-full bg-acento py-2.5 text-center text-sm font-semibold text-sobre-acento active:bg-acento-osc"
             >
               Elegir lo que me puse
