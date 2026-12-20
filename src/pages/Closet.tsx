@@ -4,22 +4,23 @@ import { Link } from 'react-router-dom'
 import { Chips } from '../components/Chips'
 import { Desplegable } from '../components/Desplegable'
 import { FotoPrenda } from '../components/FotoPrenda'
-import { cambiarCategoria, cambiarOcasion, cambiarSubtipo } from '../db/acciones'
+import { cambiarCategoria, cambiarEstado, cambiarOcasion, cambiarSubtipo } from '../db/acciones'
 import { contadorDias, haceCuanto } from '../lib/fechas'
 import { db, type Categoria, type Ocasion, type Prenda } from '../db/schema'
 import { ORDENES, comparar, type Orden } from '../logic/orden'
 import { CATEGORIAS, COLORES, ESTADOS, OCASIONES, activa, categoriaDe, estadoDe } from '../logic/catalogo'
 
 type FiltroCat = Categoria | 'todas'
-type Campo = 'tipo' | 'subtipo' | 'ocasion'
+type Campo = 'tipo' | 'subtipo' | 'ocasion' | 'estado'
 
 const CAMPOS: { id: Campo; label: string }[] = [
   { id: 'tipo', label: 'Tipo' },
   { id: 'subtipo', label: 'Subtipo' },
   { id: 'ocasion', label: 'Ocasión' },
+  { id: 'estado', label: 'Estado' },
 ]
 
-/** Barra para cambiar de una vez el tipo, el subtipo o una ocasión de las prendas elegidas. */
+/** Barra para cambiar de una vez el tipo, el subtipo, una ocasión o el estado de las prendas elegidas. */
 function EditarVarias({ elegidas, todas, onTodas, onTipoCambiado }: { elegidas: Prenda[]; todas: boolean; onTodas: () => void; onTipoCambiado: () => void }) {
   const [campo, setCampo] = useState<Campo>('tipo')
   const [nota, setNota] = useState<string>()
@@ -80,6 +81,7 @@ function EditarVarias({ elegidas, todas, onTodas, onTipoCambiado }: { elegidas: 
               tamano="sm"
             />
           )}
+          {campo === 'estado' && <Chips opciones={ESTADOS} seleccion={comun(elegidas.map((p) => p.estado))} onToggle={(e) => cambiarEstado(ids, e)} enFila tamano="sm" />}
         </div>
         {campo === 'ocasion' && <p className="text-xs text-suave">{nota ?? 'Toca una ocasión para ponérsela a todas; si ya la tienen todas, se la quitas.'}</p>}
       </div>

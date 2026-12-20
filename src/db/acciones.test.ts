@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, expect, it } from 'vitest'
-import { cambiarCategoria, cambiarOcasion, cambiarSubtipo, editarUso, registrarUso, revisarLavado } from './acciones'
+import { cambiarCategoria, cambiarOcasion, cambiarEstado, cambiarSubtipo, deshacerUso, editarUso, registrarUso, revisarLavado } from './acciones'
 import { db, type Categoria } from './schema'
 
 const prenda = (categoria: Categoria) =>
@@ -67,4 +67,14 @@ it('corrige un registro sin perder contadores ni mandar a limpio lo que sigue us
   const antier = new Date(Date.now() - 2 * 86_400_000)
   await editarUso(uso.id, { ocasion: 'gym', prendaIds: [b, jean], fecha: antier })
   expect(await db.prendas.get(b)).toMatchObject({ usos: 1, estado: 'lavar', ultimoUso: antier })
+})
+
+it('deshacer un uso limpia lo que ese uso mandó a lavar, pero respeta lo que ya marcaste para donar', async () => {
+  const a = await prenda('superior')
+  const jean = await prenda('inferior')
+  await registrarUso({ ocasion: 'casa', prendaIds: [a, jean] })
+  await cambiarEstado([jean], 'donar')
+  await deshacerUso((await db.usos.toArray())[0].id)
+  expect(await db.prendas.get(a)).toMatchObject({ usos: 0, estado: 'limpia' })
+  expect(await db.prendas.get(jean)).toMatchObject({ usos: 0, estado: 'donar' })
 })

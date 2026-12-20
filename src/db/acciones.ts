@@ -47,7 +47,7 @@ export async function deshacerUso(usoId: number) {
       await db.prendas.update(pid, {
         usos: Math.max(0, p.usos - 1),
         ultimoUso: masReciente(resto.map((u) => u.fecha)),
-        ...(uso.marcadasLavar?.includes(pid) ? { estado: 'limpia' as const } : {}),
+        ...(uso.marcadasLavar?.includes(pid) && p.estado === 'lavar' ? { estado: 'limpia' as const } : {}),
       })
     }
     if (uso.outfitId !== undefined) {
