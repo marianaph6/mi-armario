@@ -80,16 +80,16 @@ export function Cuenta() {
       <Link to="/mas" className="-ml-2 inline-block px-2 py-2 text-acento">
         ‹ Más
       </Link>
-      <h1 className="mb-1 font-serif text-[2rem] leading-tight font-semibold tracking-tight">Tu cuenta</h1>
+      <h1 className="mb-1 font-serif text-[2.1rem] leading-tight tracking-tight">Tu cuenta</h1>
       <p className="mb-5 text-suave">Con una cuenta tu clóset queda guardado en la nube y puedes verlo en otros dispositivos.</p>
 
       {aviso && AVISOS[aviso] && <p className="mb-4 rounded-xl bg-acento-claro p-3 text-sm">{AVISOS[aviso]}</p>}
       {mensaje && <p className="mb-4 rounded-xl bg-acento-claro p-3 text-sm">{mensaje}</p>}
 
       {!supabase ? (
-        <p className="rounded-2xl border border-linea bg-papel p-4 text-sm text-suave">Esta versión de la app no tiene la nube configurada. Todo se guarda solo en este teléfono.</p>
+        <p className="rounded-2xl bg-papel p-4 text-sm text-suave">Esta versión de la app no tiene la nube configurada. Todo se guarda solo en este teléfono.</p>
       ) : sesion === undefined ? null : sesion && aviso === 'nueva-clave' ? (
-        <form onSubmit={guardarNuevaClave} className="space-y-3 rounded-2xl border border-linea bg-papel p-4">
+        <form onSubmit={guardarNuevaClave} className="space-y-3 rounded-2xl bg-papel p-4">
           <label className="block">
             <span className="mb-1 block font-medium">Contraseña nueva</span>
             <input type="password" required minLength={8} autoComplete="new-password" value={clave} onChange={(e) => setClave(e.target.value)} className={campo} />
@@ -100,7 +100,7 @@ export function Cuenta() {
           </button>
         </form>
       ) : sesion ? (
-        <section className="space-y-4 rounded-2xl border border-linea bg-papel p-4">
+        <section className="space-y-4 rounded-2xl bg-papel p-4">
           <div>
             <p className="text-sm text-suave">Sesión iniciada como</p>
             <p className="font-semibold break-all">{sesion.user.email}</p>
@@ -111,7 +111,7 @@ export function Cuenta() {
           </button>
         </section>
       ) : (
-        <form onSubmit={enviar} className="space-y-3 rounded-2xl border border-linea bg-papel p-4">
+        <form onSubmit={enviar} className="space-y-3 rounded-2xl bg-papel p-4">
           <h2 className="font-semibold">{modo === 'entrar' ? 'Iniciar sesión' : modo === 'crear' ? 'Crear cuenta' : 'Recuperar contraseña'}</h2>
           <label className="block">
             <span className="mb-1 block text-sm font-medium">Correo</span>

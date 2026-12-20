@@ -45,7 +45,7 @@ export function Respaldo() {
   }
 
   return (
-    <section className="rounded-2xl border border-linea bg-papel p-4">
+    <section className="rounded-2xl bg-papel p-4">
       <h2 className="font-semibold">Copia de seguridad</h2>
       <p className="mt-1 text-sm text-suave">
         Un archivo con todas tus prendas, fotos y outfits. {ultimo ? `Última copia: ${haceCuanto(ultimo)}.` : 'Aún no has hecho ninguna.'}

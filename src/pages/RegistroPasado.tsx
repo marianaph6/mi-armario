@@ -73,12 +73,12 @@ export function RegistroPasado() {
         <button type="button" onClick={volver} className="-ml-2 px-2 py-2 text-acento">
           ‹ Volver
         </button>
-        <h1 className="font-serif text-xl font-semibold">{deHoy ? '¿Qué te pusiste hoy?' : 'Registrar un día pasado'}</h1>
+        <h1 className="font-serif text-xl">{deHoy ? '¿Qué te pusiste hoy?' : 'Registrar un día pasado'}</h1>
         <span className="w-16" />
       </header>
 
       <div className="space-y-5">
-        <label className="flex items-center justify-between gap-3 rounded-2xl border border-linea bg-papel p-3">
+        <label className="flex items-center justify-between gap-3 rounded-2xl bg-papel p-3">
           <span className="font-medium">¿Qué día?</span>
           <input
             type="date"
@@ -100,7 +100,7 @@ export function RegistroPasado() {
 
         {guardados.length > 0 && (
           <section>
-            <h2 className="mb-2 font-serif text-lg font-semibold text-tinta">¿Fue uno de tus outfits?</h2>
+            <h2 className="mb-2 text-[15px] font-semibold text-tinta">¿Fue uno de tus outfits?</h2>
             <ul className="sin-barra -mx-4 flex gap-2 overflow-x-auto px-4">
               {guardados.map((o) => (
                 <li key={o.id} className="w-24 shrink-0">

@@ -3,7 +3,6 @@ import { useEffect, useRef } from 'react'
 interface Opcion<T extends string> {
   id: T
   label: string
-  emoji?: string
 }
 
 interface Props<T extends string> {
@@ -23,7 +22,7 @@ export function Chips<T extends string>({ opciones, seleccion, onToggle, enFila,
     if (enFila && el && fila.current) fila.current.scrollLeft = el.offsetLeft - fila.current.clientWidth / 2 + el.clientWidth / 2
   }, [])
   return (
-    <div ref={fila} className={enFila ? 'sin-barra relative -mx-4 flex gap-2 overflow-x-auto px-4' : 'flex flex-wrap gap-2'}>
+    <div ref={fila} className={enFila ? 'sin-barra relative -mx-4 flex gap-1 overflow-x-auto px-4' : 'flex flex-wrap gap-2'}>
       {opciones.map((o) => {
         const activo = seleccion.includes(o.id)
         return (
@@ -32,11 +31,10 @@ export function Chips<T extends string>({ opciones, seleccion, onToggle, enFila,
             type="button"
             aria-pressed={activo}
             onClick={() => onToggle(o.id)}
-            className={`shrink-0 rounded-full border font-medium whitespace-nowrap transition-colors ${
-              tamano === 'sm' ? 'px-3 py-1.5 text-sm' : 'px-4 py-2.5 text-[15px]'
-            } ${activo ? 'border-tinta bg-tinta text-papel' : 'border-linea bg-papel text-tinta active:bg-linea'}`}
+            className={`shrink-0 rounded-full font-medium whitespace-nowrap transition-colors ${
+              tamano === 'sm' ? 'px-3 py-1.5 text-sm' : 'px-4 py-2 text-[15px]'
+            } ${activo ? 'bg-tinta text-papel' : enFila ? 'text-suave active:bg-linea' : 'bg-linea/60 text-tinta active:bg-linea'}`}
           >
-            {o.emoji && <span className="mr-1.5">{o.emoji}</span>}
             {o.label}
           </button>
         )

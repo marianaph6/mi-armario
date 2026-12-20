@@ -22,13 +22,12 @@ export function Outfits() {
   return (
     <>
       <header className="mb-4 flex items-end justify-between">
-        <h1 className="font-serif text-[2rem] leading-tight font-semibold tracking-tight">Outfits</h1>
+        <h1 className="font-serif text-[2.1rem] leading-tight tracking-tight">Outfits</h1>
         {outfits && outfits.length > 0 && <p className="pb-1 text-sm text-suave">{outfits.length} guardados</p>}
       </header>
 
       {listo && outfits.length === 0 ? (
         <div className="mt-16 flex flex-col items-center text-center">
-          <div className="mb-4 text-6xl">🧩</div>
           <h2 className="text-xl font-semibold">Aún no tienes outfits</h2>
           <p className="mt-2 max-w-xs text-suave">
             {porId.size === 0
@@ -60,7 +59,7 @@ export function Outfits() {
                         {o.favorito && <span className="absolute top-1.5 right-1.5 rounded-full bg-papel/90 px-1.5 py-0.5 text-xs">⭐</span>}
                         <p className="mt-1.5 truncate text-[15px] font-semibold">{o.nombre || `${ocasion.label} #${o.id}`}</p>
                         <p className="text-xs text-suave">
-                          {ocasion.emoji} {ocasion.label} · {haceCuanto(o.ultimoUso)}
+                          {ocasion.label} · {haceCuanto(o.ultimoUso)}
                         </p>
                       </Link>
                     </li>

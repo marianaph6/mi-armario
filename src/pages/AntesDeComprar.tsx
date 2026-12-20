@@ -72,12 +72,12 @@ export function AntesDeComprar() {
       <Link to="/mas" className="-ml-1 text-acento">
         ‹ Más
       </Link>
-      <h1 className="mt-1 mb-1 font-serif text-[2rem] leading-tight font-semibold tracking-tight">Antes de comprar</h1>
+      <h1 className="mt-1 mb-1 font-serif text-[2.1rem] leading-tight tracking-tight">Antes de comprar</h1>
       <p className="mb-5 text-suave">Dime qué estás pensando comprar y reviso tu clóset.</p>
 
       <div className="space-y-5">
         <section>
-          <h2 className="mb-2 font-serif text-lg font-semibold text-tinta">¿Qué es?</h2>
+          <h2 className="mb-2 text-[15px] font-semibold text-tinta">¿Qué es?</h2>
           <Chips
             opciones={CATEGORIAS}
             seleccion={categoria ? [categoria] : []}
@@ -102,14 +102,14 @@ export function AntesDeComprar() {
         {categoria && (
           <>
             <section>
-              <h2 className="mb-2 font-serif text-lg font-semibold text-tinta">
+              <h2 className="mb-2 text-[15px] font-semibold text-tinta">
                 ¿De qué color? {color && <span className="font-normal normal-case">{colorDe(color)?.label}</span>}
               </h2>
               <Colores seleccion={color ? [color] : []} onToggle={(c) => setColor(color === c ? undefined : c)} />
             </section>
 
             <section>
-              <h2 className="mb-2 font-serif text-lg font-semibold text-tinta">
+              <h2 className="mb-2 text-[15px] font-semibold text-tinta">
                 ¿Para qué? <span className="font-normal normal-case">opcional</span>
               </h2>
               <Chips opciones={OCASIONES} seleccion={ocasion ? [ocasion] : []} onToggle={(o) => setOcasion(ocasion === o ? undefined : o)} tamano="sm" />
@@ -124,7 +124,7 @@ export function AntesDeComprar() {
             </section>
 
             {pareja && (
-              <section className="rounded-2xl border border-linea bg-papel p-4">
+              <section className="rounded-2xl bg-papel p-4">
                 <p className="font-semibold">
                   {juego.length === 0
                     ? 'No tienes con qué combinarla'
@@ -156,7 +156,7 @@ export function AntesDeComprar() {
         )}
 
         <section>
-          <h2 className="mb-2 font-serif text-lg font-semibold text-tinta">Lista de deseos</h2>
+          <h2 className="mb-2 text-[15px] font-semibold text-tinta">Lista de deseos</h2>
           {deseos.length === 0 ? (
             <p className="text-sm text-suave">Aquí quedará lo que quieras comprar más adelante.</p>
           ) : (
@@ -164,7 +164,7 @@ export function AntesDeComprar() {
               {deseos.map((d) => {
                 const n = parecidas(prendas, { categoria: d.categoria, subtipo: d.nota, color: d.color }).length
                 return (
-                  <li key={d.id} className="flex items-center gap-3 rounded-2xl border border-linea bg-papel p-3">
+                  <li key={d.id} className="flex items-center gap-3 rounded-2xl bg-papel p-3">
                     <span
                       className="h-8 w-8 shrink-0 rounded-full border border-black/10"
                       style={{ background: (d.color && colorDe(d.color)?.hex) || 'var(--color-linea)' }}

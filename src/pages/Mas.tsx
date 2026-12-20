@@ -7,24 +7,24 @@ const GRUPOS = [
   {
     titulo: 'Tu ropa',
     items: [
-      { to: '/mas/historial', emoji: '🗓️', titulo: 'Historial', texto: 'Lo que te pusiste cada día' },
-      { to: '/mas/estadisticas', emoji: '📊', titulo: 'Estadísticas', texto: 'Qué usas y qué tienes olvidado' },
-      { to: '/mas/comprar', emoji: '🛍️', titulo: 'Antes de comprar', texto: '¿Ya tienes algo parecido?' },
+      { to: '/mas/historial', titulo: 'Historial', texto: 'Lo que te pusiste cada día' },
+      { to: '/mas/estadisticas', titulo: 'Estadísticas', texto: 'Qué usas y qué tienes olvidado' },
+      { to: '/mas/comprar', titulo: 'Antes de comprar', texto: '¿Ya tienes algo parecido?' },
     ],
   },
   {
     titulo: 'Tu app',
     items: [
-      { to: '/mas/cuenta', emoji: '☁️', titulo: 'Tu cuenta', texto: 'Tu clóset en la nube y en otros equipos' },
-      { to: '/mas/ayuda', emoji: '📲', titulo: 'Instalar y widget', texto: 'Ícono en el inicio y atajo de un toque' },
+      { to: '/mas/cuenta', titulo: 'Tu cuenta', texto: 'Tu clóset en la nube y en otros equipos' },
+      { to: '/mas/ayuda', titulo: 'Instalar y widget', texto: 'Ícono en el inicio y atajo de un toque' },
     ],
   },
 ]
 
 const TEMAS: { id: Tema; label: string }[] = [
   { id: 'auto', label: 'Automático' },
-  { id: 'claro', label: '☀️ Claro' },
-  { id: 'oscuro', label: '🌙 Oscuro' },
+  { id: 'claro', label: 'Claro' },
+  { id: 'oscuro', label: 'Oscuro' },
 ]
 
 export function Mas() {
@@ -39,20 +39,17 @@ export function Mas() {
 
   return (
     <>
-      <h1 className="mb-4 font-serif text-[2rem] leading-tight font-semibold tracking-tight">Más</h1>
+      <h1 className="mb-4 font-serif text-[2.1rem] leading-tight tracking-tight">Más</h1>
 
       {/* lista agrupada al estilo de Ajustes del iPhone: menos cajas, más fácil de recorrer */}
       {GRUPOS.map((g) => (
         <section key={g.titulo} className="mb-5">
-          <h2 className="mb-2 px-1 font-serif text-lg font-semibold">{g.titulo}</h2>
-          <nav className="divide-y divide-linea overflow-hidden rounded-2xl bg-papel ring-1 ring-linea/70">
+          <h2 className="mb-2 px-1 text-[15px] font-semibold">{g.titulo}</h2>
+          <nav className="divide-y divide-linea overflow-hidden rounded-2xl bg-papel">
             {g.items.map((x) => (
               <Link key={x.to} to={x.to} className="flex items-center gap-3 px-3.5 py-3 active:bg-linea">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-acento-claro text-lg" aria-hidden>
-                  {x.emoji}
-                </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block font-semibold">{x.titulo}</span>
+                  <span className="block font-medium">{x.titulo}</span>
                   <span className="block truncate text-sm text-suave">{x.texto}</span>
                 </span>
                 <span className="text-xl text-suave" aria-hidden>
@@ -65,7 +62,7 @@ export function Mas() {
       ))}
 
       <section className="mb-5">
-        <h2 className="mb-2 px-1 font-serif text-lg font-semibold">Apariencia</h2>
+        <h2 className="mb-2 px-1 text-[15px] font-semibold">Apariencia</h2>
         <div className="flex rounded-full bg-linea/60 p-0.5 text-sm" role="radiogroup" aria-label="Apariencia">
           {TEMAS.map((t) => (
             <button
@@ -83,8 +80,8 @@ export function Mas() {
         {tema === 'auto' && <p className="mt-1.5 px-1 text-xs text-suave">Cambia sola con el modo claro u oscuro de tu iPhone.</p>}
       </section>
 
-      <section className="rounded-2xl bg-papel p-4 ring-1 ring-linea/70">
-        <h2 className="font-serif text-lg font-semibold">Tus datos</h2>
+      <section className="rounded-2xl bg-papel p-4">
+        <h2 className="text-[15px] font-semibold">Tus datos</h2>
         <p className="mt-1 text-sm text-suave">Las prendas y fotos se guardan en este celular y, si inicias sesión en Tu cuenta, también en tu nube privada.</p>
         <dl className="mt-3 space-y-1 text-sm">
           <div className="flex justify-between">

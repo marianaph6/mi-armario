@@ -73,7 +73,7 @@ export function EstadoRopa() {
       <Link to="/closet" className="-ml-2 inline-block px-2 py-2 text-acento">
         ‹ Clóset
       </Link>
-      <h1 className="font-serif text-[2rem] leading-tight font-semibold tracking-tight">Estado de tu ropa</h1>
+      <h1 className="font-serif text-[2.1rem] leading-tight tracking-tight">Estado de tu ropa</h1>
       <p className="mt-1 mb-4 text-suave">
         {total === 0
           ? 'Todavía no tienes prendas.'
@@ -104,8 +104,8 @@ export function EstadoRopa() {
         </>
       )}
 
-      <section className="mt-6 rounded-2xl border border-linea bg-papel p-4">
-        <h2 className="font-semibold">🧺 Día de lavado</h2>
+      <section className="mt-6 rounded-2xl bg-papel p-4">
+        <h2 className="font-semibold">Día de lavado</h2>
         <p className="mt-0.5 mb-3 text-sm text-suave">
           {proximo
             ? `Ese día, lo que está para lavar vuelve a limpio solo. Próximo: ${proximo.toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' })}.`
@@ -130,7 +130,7 @@ export function EstadoRopa() {
                 </button>
               )}
             </div>
-            <ul className="divide-y divide-linea rounded-2xl border border-linea bg-papel px-3">
+            <ul className="divide-y divide-linea rounded-2xl bg-papel px-3">
               {lista.map((p) => (
                 <Fila key={p.id} p={p} detalle={p.ultimoUso ? `Usada ${haceCuanto(p.ultimoUso)}` : undefined}>
                   <button type="button" onClick={() => ejecutar(e.id, [p.id])} className={botonChico}>
@@ -147,7 +147,7 @@ export function EstadoRopa() {
         <section className="mt-8">
           <h2 className="font-semibold">¿Todavía la usas?</h2>
           <p className="mb-1 text-sm text-suave">Llevan más de 4 meses sin usarse. Si ya no te gustan, márcalas para donar.</p>
-          <ul className="divide-y divide-linea rounded-2xl border border-linea bg-papel px-3">
+          <ul className="divide-y divide-linea rounded-2xl bg-papel px-3">
             {candidatas.map((p) => (
               <Fila key={p.id} p={p} detalle={p.ultimoUso ? `Usada ${haceCuanto(p.ultimoUso)}` : 'Nunca usada'}>
                 <button type="button" onClick={() => cambiarEstado([p.id], 'donar')} className={botonChico} aria-label={`Marcar ${nombreDe(p)} para donar`}>

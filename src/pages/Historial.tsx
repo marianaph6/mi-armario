@@ -53,7 +53,7 @@ export function Historial() {
       <Link to="/mas" className="-ml-2 inline-block px-2 py-2 text-acento">
         ‹ Más
       </Link>
-      <h1 className="mb-1 font-serif text-[2rem] leading-tight font-semibold tracking-tight">Historial</h1>
+      <h1 className="mb-1 font-serif text-[2.1rem] leading-tight tracking-tight">Historial</h1>
       <p className="mb-4 text-suave">Lo que te pusiste cada día. Si olvidaste registrar algún día, agrégalo aquí.</p>
 
       <Link
@@ -105,7 +105,7 @@ export function Historial() {
               <h2 className="mb-2 text-sm font-semibold text-suave first-letter:uppercase">{dia}</h2>
               <ul className="space-y-2">
                 {usos.map((u) => (
-                  <li key={u.id} className="flex items-center gap-3 rounded-2xl border border-linea bg-papel p-3">
+                  <li key={u.id} className="flex items-center gap-3 rounded-2xl bg-papel p-3">
                     <ul className="flex min-w-0 flex-1 gap-1.5 overflow-hidden">
                       {prendasDe(u.prendaIds, porId).map((p) => (
                         <li key={p.id} className="shrink-0">
@@ -115,7 +115,7 @@ export function Historial() {
                     </ul>
                     <div className="shrink-0 text-right text-xs text-suave">
                       <p className="font-medium text-tinta">
-                        {ocasionDe(u.ocasion).emoji} {ocasionDe(u.ocasion).label}
+                        {ocasionDe(u.ocasion).label}
                       </p>
                       <button
                         type="button"
