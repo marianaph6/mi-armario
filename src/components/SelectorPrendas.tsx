@@ -1,4 +1,5 @@
 import type { Prenda } from '../db/schema'
+import { contadorDias, haceCuanto } from '../lib/fechas'
 import { CATEGORIAS, estadoDe } from '../logic/catalogo'
 import { FotoPrenda } from './FotoPrenda'
 
@@ -32,6 +33,9 @@ export function SelectorPrendas({ prendas, seleccion, alternar }: { prendas: Pre
                     </span>
                   )}
                 </button>
+                <p className="mt-1 text-center text-xs text-suave" aria-label={p.ultimoUso ? `Usada ${haceCuanto(p.ultimoUso)}` : 'Sin usar'}>
+                  {contadorDias(p.ultimoUso)}
+                </p>
               </li>
             )
           })}

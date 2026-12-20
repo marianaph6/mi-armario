@@ -5,7 +5,7 @@ import { Chips } from '../components/Chips'
 import { Desplegable } from '../components/Desplegable'
 import { FotoPrenda } from '../components/FotoPrenda'
 import { cambiarCategoria, cambiarOcasion, cambiarSubtipo } from '../db/acciones'
-import { contadorDias } from '../lib/fechas'
+import { contadorDias, haceCuanto } from '../lib/fechas'
 import { db, type Categoria, type Ocasion, type Prenda } from '../db/schema'
 import { ORDENES, comparar, type Orden } from '../logic/orden'
 import { CATEGORIAS, ESTADOS, OCASIONES, activa, categoriaDe, estadoDe } from '../logic/catalogo'
@@ -208,7 +208,7 @@ export function Closet() {
                         </span>
                       )}
                     </Link>
-                    <p className="mt-1 text-center text-xs text-suave" aria-label={p.ultimoUso ? `Usada hace ${contadorDias(p.ultimoUso)}` : 'Sin usar'}>
+                    <p className="mt-1 text-center text-xs text-suave" aria-label={p.ultimoUso ? `Usada ${haceCuanto(p.ultimoUso)}` : 'Sin usar'}>
                       {contadorDias(p.ultimoUso)}
                     </p>
                   </li>
