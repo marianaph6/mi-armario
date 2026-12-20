@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { Chips } from '../components/Chips'
 import { Colores } from '../components/Colores'
 import { useObjectUrl } from '../lib/useObjectUrl'
@@ -31,12 +31,17 @@ export function PrendaForm() {
   const { id } = useParams()
   const editId = id ? Number(id) : undefined
   const navigate = useNavigate()
+  // vuelve a la pantalla de donde venías; si la app se abrió justo aquí, al clóset
+  const { key } = useLocation()
+  const volver = () => (key === 'default' ? navigate('/closet') : navigate(-1))
   const inputFoto = useRef<HTMLInputElement>(null)
 
   const [cargando, setCargando] = useState(editId !== undefined)
   const [fotos, setFotos] = useState<{ foto: Blob; miniatura: Blob } | null>(null)
   /** al editar, la foto solo se guarda (y se vuelve a subir a la nube) si se eligió otra */
   const [fotoNueva, setFotoNueva] = useState(false)
+  /** fotos elegidas de una vez que faltan por registrar */
+  const [cola, setCola] = useState<File[]>([])
   const [procesando, setProcesando] = useState(false)
   const [error, setError] = useState<string>()
   const [categoria, setCategoria] = useState<Categoria | null>(null)
@@ -52,7 +57,7 @@ export function PrendaForm() {
 
   const [original, setOriginal] = useState<string>()
   const sinGuardar =
-    editId === undefined ? fotos !== null : fotoNueva || huella({ categoria: categoria ?? undefined, subtipo, colores, ocasiones, clima, estado, nombre, notas }) !== original
+    editId === undefined ? fotos !== null || cola.length > 0 : fotoNueva || huella({ categoria: categoria ?? undefined, subtipo, colores, ocasiones, clima, estado, nombre, notas }) !== original
   const puedeSalir = () => !sinGuardar || confirm('¿Salir sin guardar los cambios?')
 
   const vista = useObjectUrl(fotos?.foto)
@@ -96,6 +101,25 @@ export function PrendaForm() {
     }
   }
 
+  function elegirFotos(archivos: File[]) {
+    const [primera, ...resto] = archivos
+    setCola([...cola, ...resto])
+    elegirFoto(primera)
+  }
+
+  /** Limpia lo propio de la prenda (conserva tipo y ocasiones) y pasa a la foto que sigue, si hay. */
+  function siguiente() {
+    const [foto, ...resto] = cola
+    setFotos(null)
+    setColores([])
+    setNombre('')
+    setNotas('')
+    setError(undefined)
+    setCola(resto)
+    elegirFoto(foto)
+    window.scrollTo({ top: 0 })
+  }
+
   const falta = !fotos ? 'Agrega una foto' : !categoria ? 'Elige el tipo de prenda' : ocasiones.length === 0 ? 'Elige al menos una ocasión' : colores.length === 0 ? 'Elige el color' : null
 
   async function guardar(yOtra: boolean) {
@@ -119,23 +143,18 @@ export function PrendaForm() {
       return
     }
     if (yOtra) {
-      // se conservan tipo y ocasiones para registrar varias prendas parecidas seguidas
-      setFotos(null)
-      setColores([])
-      setNombre('')
-      setNotas('')
+      siguiente()
       setAviso('Prenda guardada ✓')
       setTimeout(() => setAviso(undefined), 2000)
-      window.scrollTo({ top: 0 })
     } else {
-      navigate('/closet')
+      volver()
     }
   }
 
   async function eliminar() {
     if (editId === undefined || !confirm('¿Eliminar esta prenda? También se quitará de tus outfits.')) return
     await eliminarPrenda(editId)
-    navigate('/closet')
+    volver()
   }
 
   if (cargando) return null
@@ -145,8 +164,8 @@ export function PrendaForm() {
   return (
     <div className="mx-auto min-h-full max-w-lg px-4 pb-[calc(env(safe-area-inset-bottom)+7.5rem)]">
       <header className="encabezado flex items-center justify-between">
-        <button type="button" onClick={() => puedeSalir() && navigate('/closet')} className="-ml-2 px-2 py-2 text-acento">
-          ‹ Clóset
+        <button type="button" onClick={() => puedeSalir() && volver()} className="-ml-2 px-2 py-2 text-acento">
+          ‹ Volver
         </button>
         <h1 className="font-serif text-xl">{editId !== undefined ? 'Editar prenda' : 'Nueva prenda'}</h1>
         {editId !== undefined ? (
@@ -158,7 +177,7 @@ export function PrendaForm() {
         )}
       </header>
 
-      <input ref={inputFoto} type="file" accept="image/*" className="hidden" onChange={(e) => elegirFoto(e.target.files?.[0])} />
+      <input ref={inputFoto} type="file" accept="image/*" multiple={editId === undefined} className="hidden" onChange={(e) => elegirFotos([...(e.target.files ?? [])])} />
 
       <div className="space-y-6">
         <button
@@ -174,11 +193,17 @@ export function PrendaForm() {
           ) : (
             <span className="px-4 text-center text-suave">
               <span className="mb-2 block text-4xl">📷</span>
-              {procesando ? 'Preparando foto…' : 'Toca para tomar o elegir una foto'}
+              {procesando ? 'Preparando foto…' : 'Toca para tomar una foto o elegir varias'}
             </span>
           )}
           {procesando && vista && <span className="absolute inset-0 flex items-center justify-center bg-papel/70 text-sm">Preparando foto…</span>}
         </button>
+
+        {cola.length > 0 && (
+          <p className="-mt-3 text-center text-sm text-suave">
+            {cola.length === 1 ? 'Queda 1 foto más' : `Quedan ${cola.length} fotos más`}
+          </p>
+        )}
 
         {uso && (
           <p className="-mt-3 text-center text-sm text-suave">
@@ -277,20 +302,20 @@ export function PrendaForm() {
             {editId === undefined && (
               <button
                 type="button"
-                disabled={!!falta || procesando}
-                onClick={() => guardar(true)}
+                disabled={procesando || (cola.length === 0 && !!falta)}
+                onClick={() => (cola.length ? siguiente() : guardar(true))}
                 className="flex-1 rounded-full border border-tinta px-4 py-3.5 font-semibold disabled:opacity-40"
               >
-                Guardar y otra
+                {cola.length ? 'Saltar' : 'Guardar y otra'}
               </button>
             )}
             <button
               type="button"
               disabled={!!falta || procesando}
-              onClick={() => guardar(false)}
+              onClick={() => guardar(cola.length > 0)}
               className="flex-1 rounded-full bg-acento px-4 py-3.5 font-semibold text-sobre-acento active:bg-acento-osc disabled:opacity-40"
             >
-              Guardar
+              {cola.length ? 'Guardar y seguir' : 'Guardar'}
             </button>
           </div>
         </div>

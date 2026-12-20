@@ -1,8 +1,8 @@
 export type Orden = 'nuevas' | 'antiguas' | 'menos' | 'mas' | 'olvidadas'
 
 export const ORDENES: { id: Orden; label: string }[] = [
-  { id: 'nuevas', label: 'Agregadas hace poco' },
-  { id: 'antiguas', label: 'Agregadas hace más tiempo' },
+  { id: 'nuevas', label: 'Más nuevas' },
+  { id: 'antiguas', label: 'Más antiguas' },
   { id: 'menos', label: 'Menos usadas' },
   { id: 'mas', label: 'Más usadas' },
   { id: 'olvidadas', label: 'Más tiempo sin usar' },
