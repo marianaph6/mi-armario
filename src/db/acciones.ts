@@ -60,6 +60,47 @@ export async function deshacerUso(usoId: number) {
   })
 }
 
+/**
+ * Corrige un registro ya guardado. Es el mismo registro (no borrar + crear), para que la nube lo vea como un cambio.
+ * Lo que sigue en el registro conserva su estado; lo que se quita deja de estar para lavar si fue este uso el que lo marcó.
+ */
+export async function editarUso(usoId: number, { ocasion, prendaIds, outfitId, fecha }: { ocasion: Ocasion; prendaIds: number[]; outfitId?: number; fecha: Date }) {
+  await db.transaction('rw', db.prendas, db.outfits, db.usos, async () => {
+    const antes = await db.usos.get(usoId)
+    if (!antes) return
+    const prendas = (await db.prendas.bulkGet(prendaIds)).filter((p) => p !== undefined)
+    const ids = prendas.map((p) => p.id)
+    const marcadas = antes.marcadasLavar ?? []
+    const aLavar =
+      fecha >= inicioDeHoy()
+        ? prendas.filter((p) => !antes.prendaIds.includes(p.id) && p.estado === 'limpia' && SE_LAVA.includes(p.categoria)).map((p) => p.id)
+        : []
+    await db.usos.update(usoId, { ocasion, outfitId, fecha, prendaIds: ids, marcadasLavar: [...marcadas.filter((x) => ids.includes(x)), ...aLavar] })
+
+    for (const pid of new Set([...antes.prendaIds, ...ids])) {
+      const p = await db.prendas.get(pid)
+      if (!p) continue
+      const resto = await db.usos.where('prendaIds').equals(pid).toArray()
+      const sale = !ids.includes(pid)
+      await db.prendas.update(pid, {
+        usos: Math.max(0, p.usos + Number(!sale) - Number(antes.prendaIds.includes(pid))),
+        ultimoUso: masReciente(resto.map((u) => u.fecha)),
+        ...(aLavar.includes(pid) ? { estado: 'lavar' as const } : {}),
+        ...(sale && marcadas.includes(pid) && p.estado === 'lavar' ? { estado: 'limpia' as const } : {}),
+      })
+    }
+    for (const oid of new Set([antes.outfitId, outfitId])) {
+      const o = oid !== undefined ? await db.outfits.get(oid) : undefined
+      if (!o) continue
+      const resto = await db.usos.where('outfitId').equals(o.id).toArray()
+      await db.outfits.update(o.id, {
+        usos: Math.max(0, o.usos + Number(oid === outfitId) - Number(oid === antes.outfitId)),
+        ultimoUso: masReciente(resto.map((u) => u.fecha)),
+      })
+    }
+  })
+}
+
 /** Elimina prendas y las quita de los outfits; un outfit que queda vacío también se elimina. */
 export async function eliminarPrendas(ids: number[]) {
   if (ids.length === 0) return

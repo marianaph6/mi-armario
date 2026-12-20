@@ -62,6 +62,8 @@ export function Hoy() {
   const masUsada = [...OCASIONES].sort((a, b) => frecuencia(b.id) - frecuencia(a.id))[0]
   const ocasion = OCASIONES.find((o) => o.id === param)?.id ?? (usosRecientes?.length ? masUsada.id : 'casa')
   const outfits = todos?.filter((o) => o.ocasion === ocasion)
+  // llega desde una prenda: las sugerencias se arman alrededor de ella
+  const con = porId?.get(Number(params.get('prenda')))
   const usosHoy = usosRecientes?.filter((u) => u.fecha >= inicioDeHoy()).sort((a, b) => b.fecha.getTime() - a.fecha.getTime())
   const sinRespaldo = useLiveQuery(diasSinRespaldo, []) ?? 0
   const [recien, setRecien] = useState<number>()
@@ -132,7 +134,7 @@ export function Hoy() {
           seleccion={[ocasion]}
           onToggle={(id) => {
             setRecien(undefined)
-            setParams({ ocasion: id }, { replace: true })
+            setParams({ ocasion: id, ...(con ? { prenda: String(con.id) } : {}) }, { replace: true })
           }}
           enFila
         />
@@ -140,7 +142,17 @@ export function Hoy() {
 
       {ocasion && porId && todos && outfits && usosRecientes && (
         <section className="mt-4">
-          <Sugerencia key={`${ocasion}-${clima}`} ocasion={ocasion} clima={clima === 'templado' ? undefined : clima} porId={porId} outfits={todos} usos={usosRecientes} />
+          {con && (
+            <p className="mb-3 flex items-center justify-between gap-3 text-sm text-suave">
+              <span className="truncate">
+                Outfits con <span className="font-semibold text-tinta">{con.nombre || con.subtipo || categoriaDe(con.categoria).label}</span>
+              </span>
+              <button type="button" onClick={() => setParams({ ocasion }, { replace: true })} className="-my-2 shrink-0 py-2 font-semibold text-acento">
+                Ver todos
+              </button>
+            </p>
+          )}
+          <Sugerencia key={`${ocasion}-${clima}-${con?.id}`} con={con?.id} ocasion={ocasion} clima={clima === 'templado' ? undefined : clima} porId={porId} outfits={todos} usos={usosRecientes} />
 
       {porId && usosHoy && usosHoy.length > 0 && (
         <section className="mt-8">
@@ -160,6 +172,9 @@ export function Hoy() {
                     {ocasionDe(u.ocasion).label}
                   </p>
                   <p>{hora(u.fecha)}</p>
+                  <Link to={`/historial/nuevo?editar=${u.id}&dia=hoy`} className="mr-3 inline-block py-1 text-acento">
+                    Editar
+                  </Link>
                   <button type="button" onClick={() => {
                       setRecien(undefined)
                       deshacerUso(u.id)

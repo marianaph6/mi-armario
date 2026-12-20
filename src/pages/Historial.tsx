@@ -119,6 +119,9 @@ export function Historial() {
                       <p className="font-medium text-tinta">
                         {ocasionDe(u.ocasion).label}
                       </p>
+                      <Link to={`/historial/nuevo?editar=${u.id}`} className="mr-3 inline-block py-1 text-acento">
+                        Editar
+                      </Link>
                       <button
                         type="button"
                         onClick={() => confirm('¿Quitar este registro del historial?') && deshacerUso(u.id)}

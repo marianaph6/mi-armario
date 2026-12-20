@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, expect, it } from 'vitest'
-import { cambiarCategoria, cambiarOcasion, cambiarSubtipo, registrarUso, revisarLavado } from './acciones'
+import { cambiarCategoria, cambiarOcasion, cambiarSubtipo, editarUso, registrarUso, revisarLavado } from './acciones'
 import { db, type Categoria } from './schema'
 
 const prenda = (categoria: Categoria) =>
@@ -48,4 +48,23 @@ it('pone y quita una ocasión sin dejar prendas sin ocasión', async () => {
   expect(await cambiarOcasion([a, b], 'gym', false)).toBe(1)
   expect((await db.prendas.get(a))?.ocasiones).toEqual(['casa'])
   expect((await db.prendas.get(b))?.ocasiones).toEqual(['gym'])
+})
+
+it('corrige un registro sin perder contadores ni mandar a limpio lo que sigue usado', async () => {
+  const a = await prenda('superior')
+  const b = await prenda('superior')
+  const jean = await prenda('inferior')
+  await registrarUso({ ocasion: 'casa', prendaIds: [a, jean] })
+  const [uso] = await db.usos.toArray()
+  // era la otra blusa, y fue para el gym
+  await editarUso(uso.id, { ocasion: 'gym', prendaIds: [b, jean], fecha: uso.fecha })
+  expect(await db.usos.toArray()).toMatchObject([{ id: uso.id, uid: uso.uid, ocasion: 'gym', prendaIds: [b, jean], marcadasLavar: [jean, b] }])
+  expect(await db.prendas.get(a)).toMatchObject({ usos: 0, estado: 'limpia' })
+  expect((await db.prendas.get(a))?.ultimoUso).toBeUndefined()
+  expect(await db.prendas.get(b)).toMatchObject({ usos: 1, estado: 'lavar', ultimoUso: uso.fecha })
+  expect(await db.prendas.get(jean)).toMatchObject({ usos: 1, estado: 'lavar' })
+  // pasarlo a un día anterior cambia la fecha de uso, pero no lava la ropa
+  const antier = new Date(Date.now() - 2 * 86_400_000)
+  await editarUso(uso.id, { ocasion: 'gym', prendaIds: [b, jean], fecha: antier })
+  expect(await db.prendas.get(b)).toMatchObject({ usos: 1, estado: 'lavar', ultimoUso: antier })
 })

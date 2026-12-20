@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Chips } from '../components/Chips'
 import { Colores } from '../components/Colores'
 import { useObjectUrl } from '../lib/useObjectUrl'
-import { db, type Categoria, type Clima, type Estado, type Ocasion } from '../db/schema'
+import { db, type Categoria, type Clima, type Estado, type Ocasion, type Prenda } from '../db/schema'
 import { eliminarPrenda } from '../db/acciones'
 import { contadorDias } from '../lib/fechas'
 import { prepararFoto } from '../lib/imagen'
-import { CATEGORIAS, CLIMAS, COLORES, ESTADOS, OCASIONES } from '../logic/catalogo'
+import { CATEGORIAS, CLIMAS, COLORES, ESTADOS, OCASIONES, activa } from '../logic/catalogo'
 
 function Campo({ titulo, ayuda, children }: { titulo: string; ayuda?: string; children: ReactNode }) {
   return (
@@ -20,6 +20,10 @@ function Campo({ titulo, ayuda, children }: { titulo: string; ayuda?: string; ch
     </section>
   )
 }
+
+/** Lo que se puede editar, para saber si hay cambios sin guardar. */
+const huella = (p: Partial<Prenda>) =>
+  JSON.stringify([p.categoria, p.subtipo ?? '', p.colores, p.ocasiones, p.clima, p.estado, p.nombre ?? '', p.notas ?? ''])
 
 const alternar = <T,>(lista: T[], x: T) => (lista.includes(x) ? lista.filter((y) => y !== x) : [...lista, x])
 
@@ -46,6 +50,11 @@ export function PrendaForm() {
   const [aviso, setAviso] = useState<string>()
   const [uso, setUso] = useState<{ usos: number; ultimoUso?: Date }>()
 
+  const [original, setOriginal] = useState<string>()
+  const sinGuardar =
+    editId === undefined ? fotos !== null : fotoNueva || huella({ categoria: categoria ?? undefined, subtipo, colores, ocasiones, clima, estado, nombre, notas }) !== original
+  const puedeSalir = () => !sinGuardar || confirm('¿Salir sin guardar los cambios?')
+
   const vista = useObjectUrl(fotos?.foto)
 
   useEffect(() => {
@@ -63,6 +72,7 @@ export function PrendaForm() {
       setEstado(p.estado)
       setNombre(p.nombre ?? '')
       setNotas(p.notas ?? '')
+      setOriginal(huella(p))
       setUso({ usos: p.usos, ultimoUso: p.ultimoUso })
       setCargando(false)
     })
@@ -135,7 +145,7 @@ export function PrendaForm() {
   return (
     <div className="mx-auto min-h-full max-w-lg px-4 pb-[calc(env(safe-area-inset-bottom)+7.5rem)]">
       <header className="encabezado flex items-center justify-between">
-        <button type="button" onClick={() => navigate('/closet')} className="-ml-2 px-2 py-2 text-acento">
+        <button type="button" onClick={() => puedeSalir() && navigate('/closet')} className="-ml-2 px-2 py-2 text-acento">
           ‹ Clóset
         </button>
         <h1 className="font-serif text-xl">{editId !== undefined ? 'Editar prenda' : 'Nueva prenda'}</h1>
@@ -180,6 +190,16 @@ export function PrendaForm() {
               'Todavía no la has usado'
             )}
           </p>
+        )}
+
+        {editId !== undefined && activa({ estado }) && (
+          <Link
+            to={`/hoy?prenda=${editId}&ocasion=${ocasiones[0] ?? 'casa'}`}
+            onClick={(e) => !puedeSalir() && e.preventDefault()}
+            className="-mt-3 block text-center text-sm font-semibold text-acento"
+          >
+            Armar un outfit con esta prenda
+          </Link>
         )}
 
         <Campo titulo="Tipo">
