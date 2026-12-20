@@ -4,7 +4,7 @@ import { OCASIONES } from '../logic/catalogo'
 
 function Pasos({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
-    <section className="rounded-2xl border border-linea bg-papel p-4">
+    <section className="rounded-2xl bg-papel p-4">
       <h2 className="font-semibold">{titulo}</h2>
       <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-[15px]">{children}</ol>
     </section>
@@ -13,7 +13,7 @@ function Pasos({ titulo, children }: { titulo: string; children: ReactNode }) {
 
 export function Ayuda() {
   const base = `${location.origin}${location.pathname}`
-  const enlaces = [{ label: 'Outfit de hoy', url: `${base}#/hoy` }, ...OCASIONES.map((o) => ({ label: `${o.emoji} ${o.label}`, url: `${base}#/hoy?ocasion=${o.id}` }))]
+  const enlaces = [{ label: 'Outfit de hoy', url: `${base}#/hoy` }, ...OCASIONES.map((o) => ({ label: o.label, url: `${base}#/hoy?ocasion=${o.id}` }))]
   const recordatorio = `${base}#/hoy?recordatorio=1`
   const [copiado, setCopiado] = useState<string>()
 
@@ -32,7 +32,7 @@ export function Ayuda() {
       <Link to="/mas" className="-ml-1 text-acento">
         ‹ Más
       </Link>
-      <h1 className="mt-1 mb-4 font-serif text-[2rem] leading-tight font-semibold tracking-tight">Instalar y widget</h1>
+      <h1 className="mt-1 mb-4 font-serif text-[2.1rem] leading-tight tracking-tight">Instalar y widget</h1>
 
       <div className="space-y-4">
         <Pasos titulo="1. Instalar en la pantalla de inicio">
@@ -55,7 +55,7 @@ export function Ayuda() {
 
         <ul className="space-y-2">
           {enlaces.map((e) => (
-            <li key={e.url} className="flex items-center gap-3 rounded-2xl border border-linea bg-papel p-3">
+            <li key={e.url} className="flex items-center gap-3 rounded-2xl bg-papel p-3">
               <div className="min-w-0 flex-1">
                 <p className="font-medium">{e.label}</p>
                 <p className="truncate text-xs text-suave">{e.url}</p>
@@ -92,9 +92,9 @@ export function Ayuda() {
           </li>
         </Pasos>
 
-        <div className="flex items-center gap-3 rounded-2xl border border-linea bg-papel p-3">
+        <div className="flex items-center gap-3 rounded-2xl bg-papel p-3">
           <div className="min-w-0 flex-1">
-            <p className="font-medium">🔔 Recordatorio</p>
+            <p className="font-medium">Recordatorio</p>
             <p className="truncate text-xs text-suave">{recordatorio}</p>
           </div>
           <button type="button" onClick={() => copiar(recordatorio)} className="shrink-0 rounded-full border border-tinta px-3 py-1.5 text-sm font-semibold">

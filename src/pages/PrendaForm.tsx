@@ -138,7 +138,7 @@ export function PrendaForm() {
         <button type="button" onClick={() => navigate('/closet')} className="-ml-2 px-2 py-2 text-acento">
           ‹ Clóset
         </button>
-        <h1 className="font-serif text-xl font-semibold">{editId !== undefined ? 'Editar prenda' : 'Nueva prenda'}</h1>
+        <h1 className="font-serif text-xl">{editId !== undefined ? 'Editar prenda' : 'Nueva prenda'}</h1>
         {editId !== undefined ? (
           <button type="button" onClick={eliminar} className="-mr-2 px-2 py-2 text-red-700">
             Eliminar

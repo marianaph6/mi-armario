@@ -80,7 +80,7 @@ export function OutfitEditor() {
         <button type="button" onClick={volver} className="-ml-2 px-2 py-2 text-acento">
           ‹ Volver
         </button>
-        <h1 className="font-serif text-xl font-semibold">{editId !== undefined ? 'Editar outfit' : 'Nuevo outfit'}</h1>
+        <h1 className="font-serif text-xl">{editId !== undefined ? 'Editar outfit' : 'Nuevo outfit'}</h1>
         {editId !== undefined ? (
           <button type="button" onClick={eliminar} className="-mr-2 px-2 py-2 text-red-700">
             Eliminar
@@ -93,7 +93,7 @@ export function OutfitEditor() {
       <div className="space-y-5">
         <Chips opciones={OCASIONES} seleccion={ocasion ? [ocasion] : []} onToggle={setOcasion} />
 
-        <section className="rounded-2xl border border-linea bg-papel p-3">
+        <section className="rounded-2xl bg-papel p-3">
           {elegidas.length === 0 ? (
             <p className="py-6 text-center text-sm text-suave">Toca las prendas de abajo para armar el outfit.</p>
           ) : (

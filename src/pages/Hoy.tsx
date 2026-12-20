@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Chips } from '../components/Chips'
 import { Collage } from '../components/Collage'
+import { Desplegable } from '../components/Desplegable'
 import { FotoPrenda } from '../components/FotoPrenda'
 import { Sugerencia } from '../components/Sugerencia'
 import { deshacerUso, registrarUso } from '../db/acciones'
@@ -12,11 +13,11 @@ import { haceCuanto, hora, inicioDeHoy } from '../lib/fechas'
 import { prendasDe, usePrendasPorId } from '../lib/usePrendas'
 import { ESTADOS, OCASIONES, categoriaDe, ocasionDe } from '../logic/catalogo'
 
-type Clima = 'calor' | 'frio' | undefined
+type Clima = 'calor' | 'templado' | 'frio'
 const CLIMAS_DIA: { id: Clima; label: string }[] = [
-  { id: 'calor', label: '☀️ Calor' },
-  { id: undefined, label: '🌤️ Templado' },
-  { id: 'frio', label: '❄️ Frío' },
+  { id: 'calor', label: 'Calor' },
+  { id: 'templado', label: 'Templado' },
+  { id: 'frio', label: 'Frío' },
 ]
 
 // el clima elegido vale solo por hoy: mañana vuelve a "templado"
@@ -25,9 +26,9 @@ const hoyISO = () => new Date().toLocaleDateString('sv')
 function leerClima(): Clima {
   try {
     const g = JSON.parse(localStorage.getItem(CLAVE_CLIMA) ?? 'null')
-    return g?.dia === hoyISO() ? g.clima : undefined
+    return (g?.dia === hoyISO() && g.clima) || 'templado'
   } catch {
-    return undefined
+    return 'templado'
   }
 }
 function guardarClima(clima: Clima) {
@@ -92,15 +93,17 @@ export function Hoy() {
 
   return (
     <>
-      <header className="mb-4">
-        <p className="text-sm text-suave first-letter:uppercase">{fecha}</p>
-        <h1 className="font-serif text-[2.1rem] leading-tight font-semibold tracking-tight">¿Qué me pongo?</h1>
+      <header className="mb-5">
+        <div className="flex items-center justify-between">
+          <p className="text-sm text-suave first-letter:uppercase">{fecha}</p>
+          <Desplegable opciones={CLIMAS_DIA} valor={clima} onCambio={(c) => (setClima(c), guardarClima(c))} etiqueta="Cómo está el día" />
+        </div>
+        <h1 className="font-serif text-[2.1rem] leading-tight tracking-tight">¿Qué me pongo?</h1>
       </header>
 
       {recordar && (
-        <section className="mb-4 rounded-[1.5rem] bg-acento-claro p-4" aria-label="Recordatorio">
-          <h2 className="font-serif text-xl font-semibold">¿Qué te pusiste hoy?</h2>
-          <p className="mt-1 text-sm text-suave">Todavía no registras nada. Si lo anotas, mañana la app sabe qué rotar.</p>
+        <section className="mb-5 rounded-2xl bg-acento-claro p-4" aria-label="Recordatorio">
+          <h2 className="font-serif text-xl">¿Qué te pusiste hoy?</h2>
           <div className="mt-3 flex gap-2">
             <Link
               to="/historial/nuevo?dia=hoy"
@@ -108,7 +111,7 @@ export function Hoy() {
             >
               Elegir lo que me puse
             </Link>
-            <button type="button" onClick={noMeCambie} className="flex-1 rounded-full border border-tinta/30 py-2.5 text-sm font-semibold">
+            <button type="button" onClick={noMeCambie} className="flex-1 rounded-full py-2.5 text-sm font-medium">
               No me cambié
             </button>
           </div>
@@ -116,16 +119,14 @@ export function Hoy() {
       )}
 
       {sinRespaldo > DIAS_AVISO && (
-        <Link to="/mas" className="mb-4 flex items-center gap-2 rounded-full bg-acento-claro px-4 py-2 text-sm text-acento-osc">
-          <span aria-hidden>💾</span>
-          <span className="flex-1">Llevas {sinRespaldo} días sin copia de seguridad</span>
+        <Link to="/mas" className="mb-4 flex justify-between text-sm text-acento">
+          <span>Llevas {sinRespaldo} días sin copia de seguridad</span>
           <span aria-hidden>›</span>
         </Link>
       )}
 
-      <div className="space-y-3">
-        {/* se dibuja cuando ya se sabe la ocasión que más usas, para que la fila quede centrada en ella */}
-        {usosRecientes && (
+      {/* se dibuja cuando ya se sabe la ocasión que más usas, para que la fila quede centrada en ella */}
+      {usosRecientes && (
         <Chips
           opciones={OCASIONES}
           seleccion={[ocasion]}
@@ -135,30 +136,15 @@ export function Hoy() {
           }}
           enFila
         />
-        )}
-        <div className="flex rounded-full bg-linea/60 p-0.5 text-sm" role="radiogroup" aria-label="Cómo está el día">
-          {CLIMAS_DIA.map((c) => (
-            <button
-              key={c.label}
-              type="button"
-              role="radio"
-              aria-checked={clima === c.id}
-              onClick={() => (setClima(c.id), guardarClima(c.id))}
-              className={`flex-1 rounded-full py-1.5 font-medium transition-colors ${clima === c.id ? 'bg-papel text-tinta shadow-sm' : 'text-suave'}`}
-            >
-              {c.label}
-            </button>
-          ))}
-        </div>
-      </div>
+      )}
 
       {ocasion && porId && todos && outfits && usosRecientes && (
-        <section className="mt-5">
-          <Sugerencia key={`${ocasion}-${clima}`} ocasion={ocasion} clima={clima} porId={porId} outfits={todos} usos={usosRecientes} />
+        <section className="mt-4">
+          <Sugerencia key={`${ocasion}-${clima}`} ocasion={ocasion} clima={clima === 'templado' ? undefined : clima} porId={porId} outfits={todos} usos={usosRecientes} />
 
       {porId && usosHoy && usosHoy.length > 0 && (
-        <section className="mt-6 rounded-2xl border border-linea bg-papel p-3">
-          <h2 className="mb-2 font-serif text-lg font-semibold text-tinta">Hoy te pusiste</h2>
+        <section className="mt-8">
+          <h2 className="mb-2 text-[15px] font-semibold text-tinta">Hoy te pusiste</h2>
           <ul className="space-y-3">
             {usosHoy.map((u) => (
               <li key={u.id} className="flex items-center gap-3">
@@ -171,7 +157,7 @@ export function Hoy() {
                 </ul>
                 <div className="shrink-0 text-right text-xs text-suave">
                   <p className="font-medium text-tinta">
-                    {ocasionDe(u.ocasion).emoji} {ocasionDe(u.ocasion).label}
+                    {ocasionDe(u.ocasion).label}
                   </p>
                   <p>{hora(u.fecha)}</p>
                   <button type="button" onClick={() => {
@@ -190,16 +176,16 @@ export function Hoy() {
 
           {ordenados.length > 0 && (
             <>
-              <h2 className="mt-7 mb-2 font-serif text-lg font-semibold text-tinta">Tus outfits guardados</h2>
-              <ul className="space-y-3">
+              <h2 className="mt-8 mb-3 text-[15px] font-semibold text-tinta">Tus outfits guardados</h2>
+              <ul className="space-y-4">
                 {ordenados.map((o) => {
                   const prendas = prendasDe(o.prendaIds, porId)
                   const noDisponibles = ESTADOS.slice(1)
                     .map((e) => ({ e, n: prendas.filter((p) => p.estado === e.id).length }))
                     .filter((x) => x.n > 0)
                   return (
-                    <li key={o.id} className="flex gap-3 rounded-2xl border border-linea bg-papel p-3">
-                      <Link to={`/outfits/${o.id}?desde=hoy`} className="w-28 shrink-0">
+                    <li key={o.id} className="flex items-center gap-4">
+                      <Link to={`/outfits/${o.id}?desde=hoy`} className="w-24 shrink-0">
                         <Collage prendas={prendas} />
                       </Link>
                       <div className="flex min-w-0 flex-1 flex-col">
@@ -212,14 +198,14 @@ export function Hoy() {
                         </p>
                         {noDisponibles.length > 0 && (
                           <p className="mt-0.5 text-sm text-acento-osc">
-                            {noDisponibles.map(({ e, n }) => `${e.emoji} ${n} ${e.corto.toLowerCase()}`).join(' · ')}
+                            {noDisponibles.map(({ e, n }) => `${n} ${e.corto.toLowerCase()}`).join(' · ')}
                           </p>
                         )}
                         <button
                           type="button"
                           onClick={() => meLoPongo(o)}
                           disabled={recien === o.id}
-                          className="mt-auto rounded-full bg-acento py-2.5 text-sm font-semibold text-sobre-acento active:bg-acento-osc disabled:bg-linea disabled:text-suave"
+                          className="mt-1 self-start py-1.5 text-sm font-semibold text-acento disabled:text-suave"
                         >
                           {recien === o.id ? 'Registrado ✓' : 'Me lo pongo'}
                         </button>
@@ -231,11 +217,11 @@ export function Hoy() {
             </>
           )}
 
-          <Link to={`/outfits/nuevo?ocasion=${ocasion}&desde=hoy`} className="mt-4 block py-2 text-center text-sm font-medium text-acento">
-            + Armar un outfit de {ocasionDe(ocasion).label.toLowerCase()}
+          <Link to={`/outfits/nuevo?ocasion=${ocasion}&desde=hoy`} className="mt-6 block py-2 text-center text-sm font-medium text-acento">
+            Crear un outfit de {ocasionDe(ocasion).label.toLowerCase()}
           </Link>
           <Link to="/historial/nuevo" className="block py-2 text-center text-sm text-suave">
-            ¿Olvidaste registrar otro día? Agrégalo
+            Registrar otro día
           </Link>
         </section>
       )}

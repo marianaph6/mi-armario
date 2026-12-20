@@ -3,9 +3,11 @@ import { Link } from 'react-router-dom'
 import { registrarUso } from '../db/acciones'
 import { db, type Categoria, type Ocasion, type Outfit, type Prenda, type RegistroUso } from '../db/schema'
 import { prendasDe } from '../lib/usePrendas'
-import { categoriaDe, ocasionDe } from '../logic/catalogo'
+import { CATEGORIAS, activa, categoriaDe, ocasionDe } from '../logic/catalogo'
 import { armonia, clave, queFalta, sugerir } from '../logic/sugerir'
+import { Chips } from './Chips'
 import { FotoPrenda } from './FotoPrenda'
+import { SelectorPrendas } from './SelectorPrendas'
 
 interface Props {
   ocasion: Ocasion
@@ -15,10 +17,9 @@ interface Props {
   usos: RegistroUso[]
 }
 
-const OPCIONALES: Categoria[] = ['calzado', 'abrigo', 'accesorio']
 // en el tablero, las prendas que visten el cuerpo van grandes y los complementos, pequeños
-const ORDEN: Categoria[] = ['superior', 'enterizo', 'bano', 'inferior', 'abrigo', 'calzado', 'accesorio']
-const esPrincipal = (p: Prenda) => ['superior', 'enterizo', 'inferior'].includes(p.categoria) || (p.categoria === 'bano' && !['Salida de baño', 'Pareo'].includes(p.subtipo ?? ''))
+const ORDEN: Categoria[] = ['superior', 'enterizo', 'bano', 'pijama', 'inferior', 'abrigo', 'calzado', 'accesorio']
+const esPrincipal = (p: Prenda) => ['superior', 'enterizo', 'inferior', 'pijama'].includes(p.categoria) || (p.categoria === 'bano' && !['Salida de baño', 'Pareo'].includes(p.subtipo ?? ''))
 const nombreDe = (p: Prenda) => p.nombre || p.subtipo || categoriaDe(p.categoria).label
 
 /** Outfit sugerido para la ocasión. Se monta con `key={ocasion}` para empezar de cero al cambiar de ocasión. */
@@ -28,7 +29,8 @@ export function Sugerencia({ ocasion, clima, porId, outfits, usos }: Props) {
   const [indice, setIndice] = useState(0)
   const [piezas, setPiezas] = useState<number[]>(() => lista[0]?.prendaIds ?? [])
   const [registrado, setRegistrado] = useState(false)
-  const [cambiando, setCambiando] = useState<{ categoria: Categoria; actual?: number } | null>(null)
+  // tipo que se está viendo en la hoja para elegir prendas; null = cerrada
+  const [eligiendo, setEligiendo] = useState<Categoria | 'todas' | null>(null)
 
   const etiqueta = ocasionDe(ocasion).label.toLowerCase()
   const actuales = prendasDe(piezas, porId).sort((a, b) => ORDEN.indexOf(a.categoria) - ORDEN.indexOf(b.categoria))
@@ -50,55 +52,87 @@ export function Sugerencia({ ocasion, clima, porId, outfits, usos }: Props) {
 
   const guardar = () => db.outfits.add({ ocasion, prendaIds: piezas, favorito: false, usos: 0, creado: new Date() })
 
+  const alternar = (id: number) => setPiezas((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]))
+  // primero lo disponible, luego lo marcado para esta ocasión y lo que lleva más tiempo sin usarse
+  const elegibles = [...porId.values()]
+    .filter((p) => activa(p) || piezas.includes(p.id))
+    .sort(
+      (a, b) =>
+        Number(a.estado !== 'limpia') - Number(b.estado !== 'limpia') ||
+        Number(!a.ocasiones.includes(ocasion)) - Number(!b.ocasiones.includes(ocasion)) ||
+        (a.ultimoUso?.getTime() ?? 0) - (b.ultimoUso?.getTime() ?? 0),
+    )
+  const tipos = [{ id: 'todas' as const, label: 'Todo' }, ...CATEGORIAS.filter((c) => elegibles.some((p) => p.categoria === c.id))]
+
+  const hoja = eligiendo && (
+    <div key="hoja" className="fixed inset-0 z-30 flex items-end bg-black/40" onClick={() => setEligiendo(null)}>
+      <div
+        role="dialog"
+        aria-label="Elegir prendas"
+        onClick={(e) => e.stopPropagation()}
+        className="mx-auto flex h-[85%] w-full max-w-lg flex-col rounded-t-3xl bg-fondo px-4 pt-5"
+      >
+        <div className="mb-3 flex items-baseline justify-between">
+          <h3 className="font-serif text-2xl">Elige tus prendas</h3>
+          <p className="text-sm text-suave" aria-live="polite">
+            {piezas.length} {piezas.length === 1 ? 'elegida' : 'elegidas'}
+          </p>
+        </div>
+        <Chips opciones={tipos} seleccion={[eligiendo]} onToggle={setEligiendo} enFila />
+        <div className="-mx-4 mt-3 flex-1 space-y-5 overflow-y-auto px-4 pt-1 pb-4">
+          <SelectorPrendas prendas={elegibles.filter((p) => eligiendo === 'todas' || p.categoria === eligiendo)} seleccion={piezas} alternar={alternar} />
+        </div>
+        <div className="pt-3 pb-[calc(env(safe-area-inset-bottom)+1rem)]">
+          <button type="button" onClick={() => setEligiendo(null)} className="w-full rounded-full bg-acento py-3.5 font-semibold text-sobre-acento active:bg-acento-osc">
+            Listo
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+
   if (actuales.length === 0) {
     const faltan = queFalta([...porId.values()], ocasion, clima).map((c) => categoriaDe(c).label.toLowerCase())
     return (
-      <div className="rounded-[1.75rem] bg-acento-claro p-5 text-center">
-        <p className="font-serif text-xl font-semibold">No pude armar un outfit de {etiqueta}</p>
-        <p className="mt-1 text-sm">
-          {faltan.length > 0
-            ? `Te falta ropa limpia marcada para ${etiqueta}: ${faltan.join(' e ')}.`
-            : 'Ya te mostré todas las combinaciones posibles.'}
-        </p>
-        <Link to="/closet/nueva" className="mt-3 inline-block rounded-full bg-acento px-5 py-2.5 text-sm font-semibold text-sobre-acento">
-          Agregar prenda
-        </Link>
+      <div className="py-10 text-center">
+        <p className="font-serif text-2xl">{lista.length ? 'Elige qué ponerte' : `No pude armar un outfit de ${etiqueta}`}</p>
+        {!lista.length && (
+          <p className="mx-auto mt-2 max-w-xs text-sm text-suave">
+            {faltan.length > 0 ? `Te falta ropa limpia marcada para ${etiqueta}: ${faltan.join(' e ')}.` : 'Ya te mostré todas las combinaciones posibles.'}
+          </p>
+        )}
+        {elegibles.length > 0 ? (
+          <button type="button" onClick={() => setEligiendo('todas')} className="mt-5 rounded-full bg-acento px-6 py-3 text-sm font-semibold text-sobre-acento">
+            Elegir prendas
+          </button>
+        ) : (
+          <Link to="/closet/nueva" className="mt-5 inline-block rounded-full bg-acento px-6 py-3 text-sm font-semibold text-sobre-acento">
+            Agregar prenda
+          </Link>
+        )}
+        {hoja}
       </div>
     )
   }
 
-  const enUso = new Set(piezas)
-  const candidatas = (categoria: Categoria) => {
-    const limpias = [...porId.values()].filter((p) => p.categoria === categoria && p.estado === 'limpia' && !enUso.has(p.id))
-    const deOcasion = limpias.filter((p) => p.ocasiones.includes(ocasion))
-    return (deOcasion.length ? deOcasion : limpias).sort((a, b) => (a.ultimoUso?.getTime() ?? 0) - (b.ultimoUso?.getTime() ?? 0))
-  }
-  const agregables = OPCIONALES.filter((c) => !actuales.some((p) => p.categoria === c) && candidatas(c).length > 0)
-
-  function elegir(nueva?: Prenda) {
-    if (!cambiando) return
-    setPiezas((ids) => [...ids.filter((id) => id !== cambiando.actual), ...(nueva ? [nueva.id] : [])])
-    setCambiando(null)
-  }
-
-  const grandes = actuales.filter(esPrincipal).slice(0, 2)
-  const chicas = actuales.filter((p) => !grandes.includes(p))
+  const grandes = actuales.filter(esPrincipal)
+  const chicas = actuales.filter((p) => !esPrincipal(p))
   const idea = armonia(actuales).idea
 
   const pieza = (p: Prenda, grande: boolean) => (
-    <button type="button" disabled={registrado} onClick={() => setCambiando({ categoria: p.categoria, actual: p.id })} className="block w-full text-left">
+    <button
+      type="button"
+      disabled={registrado}
+      onClick={() => setEligiendo(p.categoria)}
+      aria-label={`Cambiar ${nombreDe(p)}`}
+      className="block w-full"
+    >
       <FotoPrenda blob={p.miniatura} alt={nombreDe(p)} className={grande ? 'aspect-[4/5] rounded-2xl' : 'aspect-[3/4] rounded-xl'} />
-      <span className={`mt-1 block truncate text-suave ${grande ? 'text-xs' : 'text-[11px]'}`}>{nombreDe(p)}</span>
     </button>
   )
 
   return (
-    <div className="rounded-[1.75rem] bg-papel p-3 shadow-[0_18px_40px_-22px_rgb(38_28_44/0.35)] ring-1 ring-linea/70">
-      <div className="mb-2.5 flex items-baseline justify-between px-1">
-        <h2 className="font-serif text-xl font-semibold">Tu outfit de {etiqueta}</h2>
-        {guardado && <p className="text-xs text-suave">{guardado.favorito ? '⭐ ' : ''}Guardado</p>}
-      </div>
-
+    <div>
       {/* tablero tipo lookbook: con una sola prenda principal, los complementos van a su lado */}
       {grandes.length === 1 ? (
         <div className="grid grid-cols-2 gap-2">
@@ -111,7 +145,7 @@ export function Sugerencia({ ocasion, clima, porId, outfits, usos }: Props) {
         </div>
       ) : (
         <>
-          <ul className="grid grid-cols-2 gap-2">
+          <ul className={`grid gap-2 ${grandes.length === 2 || grandes.length === 4 ? 'grid-cols-2' : 'grid-cols-3'}`}>
             {grandes.map((p) => (
               <li key={p.id}>{pieza(p, true)}</li>
             ))}
@@ -126,81 +160,40 @@ export function Sugerencia({ ocasion, clima, porId, outfits, usos }: Props) {
         </>
       )}
 
-      {idea && <p className="mt-3 px-1 font-serif text-[17px] text-tinta italic">{idea}</p>}
-      {!registrado && <p className="mt-0.5 px-1 text-xs text-suave">Toca una prenda para cambiarla.</p>}
+      {idea && <p className="mt-3 text-center font-serif text-[17px] text-suave italic">{idea}</p>}
 
-      {!registrado && agregables.length > 0 && (
-        <div className="mt-2.5 flex flex-wrap gap-2 px-1">
-          {agregables.map((c) => (
-            <button
-              key={c}
-              type="button"
-              onClick={() => setCambiando({ categoria: c })}
-              className="rounded-full border border-dashed border-suave/50 px-3 py-1 text-xs font-medium text-suave active:bg-linea"
-            >
-              + {categoriaDe(c).label}
-            </button>
-          ))}
-        </div>
-      )}
-
-      <div className="mt-3 flex gap-2">
-        <button type="button" onClick={otra} className="flex-1 rounded-full border border-tinta py-3 text-sm font-semibold">
+      <div className="mt-4 flex gap-2">
+        <button type="button" onClick={otra} className="flex-1 rounded-full bg-linea/70 py-3.5 text-sm font-semibold active:bg-linea">
           {registrado ? 'Sugerir otro' : 'Otra opción'}
         </button>
         <button
           type="button"
           onClick={meLoPongo}
           disabled={registrado}
-          className="flex-[1.4] rounded-full bg-acento py-3 text-sm font-semibold text-sobre-acento active:bg-acento-osc disabled:bg-linea disabled:text-suave"
+          className="flex-[1.4] rounded-full bg-acento py-3.5 text-sm font-semibold text-sobre-acento active:bg-acento-osc disabled:bg-linea disabled:text-suave"
         >
           {registrado ? 'Registrado ✓' : 'Me lo pongo'}
         </button>
       </div>
 
-      {!guardado && actuales.length >= 2 && (
-        <button type="button" onClick={guardar} className="mt-2 w-full py-1.5 text-sm font-medium text-acento">
-          Guardar como outfit
-        </button>
-      )}
+      <div className="mt-2 flex justify-center gap-6 text-sm font-medium text-acento">
+        {!registrado && (
+          <button type="button" onClick={() => setEligiendo('todas')} className="py-2">
+            Elegir prendas
+          </button>
+        )}
+        {guardado ? (
+          <span className="py-2 text-suave">Guardado</span>
+        ) : (
+          actuales.length >= 2 && (
+            <button type="button" onClick={guardar} className="py-2">
+              Guardar outfit
+            </button>
+          )
+        )}
+      </div>
 
-      {cambiando && (
-        <div className="fixed inset-0 z-30 flex items-end bg-black/40" onClick={() => setCambiando(null)}>
-          <div
-            role="dialog"
-            aria-label={`Elegir ${categoriaDe(cambiando.categoria).label.toLowerCase()}`}
-            onClick={(e) => e.stopPropagation()}
-            className="mx-auto max-h-[75%] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-fondo px-4 pt-4 pb-[calc(env(safe-area-inset-bottom)+1rem)]"
-          >
-            <div className="mb-3 flex items-center justify-between">
-              <h3 className="font-serif text-xl font-semibold">
-                {categoriaDe(cambiando.categoria).emoji} {cambiando.actual ? 'Cambiar' : 'Agregar'} {categoriaDe(cambiando.categoria).label.toLowerCase()}
-              </h3>
-              <button type="button" onClick={() => setCambiando(null)} className="px-2 py-1 text-acento">
-                Cerrar
-              </button>
-            </div>
-            {candidatas(cambiando.categoria).length === 0 ? (
-              <p className="py-6 text-center text-suave">No tienes otra prenda limpia de este tipo.</p>
-            ) : (
-              <ul className="grid grid-cols-3 gap-2">
-                {candidatas(cambiando.categoria).map((p) => (
-                  <li key={p.id}>
-                    <button type="button" onClick={() => elegir(p)} className="block w-full">
-                      <FotoPrenda blob={p.miniatura} alt={nombreDe(p)} className="aspect-[3/4] rounded-xl" />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-            {cambiando.actual !== undefined && OPCIONALES.includes(cambiando.categoria) && (
-              <button type="button" onClick={() => elegir()} className="mt-3 w-full rounded-full border border-tinta py-2.5 text-sm font-semibold">
-                Quitar del outfit
-              </button>
-            )}
-          </div>
-        </div>
-      )}
+      {hoja}
     </div>
   )
 }

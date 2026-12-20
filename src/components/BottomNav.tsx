@@ -2,7 +2,7 @@ import { NavLink } from 'react-router-dom'
 import type { ReactNode } from 'react'
 
 const icono = (d: ReactNode) => (
-  <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+  <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
     {d}
   </svg>
 )
@@ -16,21 +16,16 @@ const TABS = [
 
 export function BottomNav() {
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-linea/70 bg-papel/90 pb-[env(safe-area-inset-bottom)] backdrop-blur">
+    <nav className="fixed inset-x-0 bottom-0 z-20 bg-fondo/90 pb-[env(safe-area-inset-bottom)] backdrop-blur">
       <div className="mx-auto flex max-w-lg">
         {TABS.map((t) => (
           <NavLink
             key={t.to}
             to={t.to}
-            className={({ isActive }) => `flex flex-1 flex-col items-center gap-0.5 pt-1.5 pb-1 text-[11px] font-semibold ${isActive ? 'text-acento' : 'text-suave'}`}
+            className={({ isActive }) => `flex flex-1 flex-col items-center gap-0.5 pt-2.5 pb-1.5 text-[11px] font-medium ${isActive ? 'text-acento' : 'text-suave'}`}
           >
-            {({ isActive }) => (
-              <>
-                {/* la pestaña activa lleva una cápsula detrás del ícono, como en iOS */}
-                <span className={`flex h-8 w-14 items-center justify-center rounded-full transition-colors ${isActive ? 'bg-acento-claro' : ''}`}>{t.icono}</span>
-                {t.label}
-              </>
-            )}
+            {t.icono}
+            {t.label}
           </NavLink>
         ))}
       </div>

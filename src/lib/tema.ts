@@ -2,7 +2,7 @@ export type Tema = 'auto' | 'claro' | 'oscuro'
 
 const CLAVE = 'tema'
 // color de la barra de estado del iPhone para cada tema (igual al fondo)
-const BARRA = { claro: '#f4f1f5', oscuro: '#141016' }
+const BARRA = { claro: '#f8f6f8', oscuro: '#141016' }
 
 export function leerTema(): Tema {
   try {
