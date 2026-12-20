@@ -8,7 +8,7 @@ import { cambiarCategoria, cambiarOcasion, cambiarSubtipo } from '../db/acciones
 import { contadorDias, haceCuanto } from '../lib/fechas'
 import { db, type Categoria, type Ocasion, type Prenda } from '../db/schema'
 import { ORDENES, comparar, type Orden } from '../logic/orden'
-import { CATEGORIAS, ESTADOS, OCASIONES, activa, categoriaDe, estadoDe } from '../logic/catalogo'
+import { CATEGORIAS, COLORES, ESTADOS, OCASIONES, activa, categoriaDe, estadoDe } from '../logic/catalogo'
 
 type FiltroCat = Categoria | 'todas'
 type Campo = 'tipo' | 'subtipo' | 'ocasion'
@@ -104,15 +104,17 @@ function ResumenEstado({ prendas }: { prendas: Prenda[] }) {
 }
 
 // mientras la app está abierta, recuerda los filtros y por dónde ibas: al volver de una prenda sigues donde estabas
-const recordado: { cat: FiltroCat; ocasion: Ocasion | 'todas'; scroll: number } = { cat: 'todas', ocasion: 'todas', scroll: 0 }
+type Filtros = { cat: FiltroCat; ocasion: Ocasion | 'todas'; color: string }
+const SIN_FILTROS: Filtros = { cat: 'todas', ocasion: 'todas', color: 'todos' }
+const recordado = { filtros: SIN_FILTROS, scroll: 0 }
 
 export function Closet() {
   const prendas = useLiveQuery(() => db.prendas.orderBy('creada').reverse().toArray(), [])
-  const [cat, setCat] = useState(recordado.cat)
-  const [ocasion, setOcasion] = useState(recordado.ocasion)
-  const filtrar = (c: FiltroCat, o: Ocasion | 'todas') => {
-    setCat((recordado.cat = c))
-    setOcasion((recordado.ocasion = o))
+  const [filtros, setFiltros] = useState(recordado.filtros)
+  const { cat, ocasion, color } = filtros
+  const filtrar = (cambio: Partial<Filtros>) => {
+    recordado.filtros = { ...filtros, ...cambio }
+    setFiltros(recordado.filtros)
     window.scrollTo(0, 0)
   }
   const [orden, setOrden] = useState<Orden>(() => {
@@ -138,10 +140,10 @@ export function Closet() {
   const visibles = useMemo(
     () =>
       (prendas ?? [])
-        .filter((p) => (cat === 'todas' || p.categoria === cat) && (ocasion === 'todas' || p.ocasiones.includes(ocasion)))
+        .filter((p) => (cat === 'todas' || p.categoria === cat) && (ocasion === 'todas' || p.ocasiones.includes(ocasion)) && (color === 'todos' || p.colores.includes(color)))
         // lo que está de salida (donar o botar) va al final
         .sort((a, b) => Number(!activa(a)) - Number(!activa(b)) || comparar(orden)(a, b)),
-    [prendas, cat, ocasion, orden],
+    [prendas, cat, ocasion, color, orden],
   )
 
   const cargado = prendas !== undefined
@@ -153,7 +155,8 @@ export function Closet() {
 
   const total = prendas?.length ?? 0
   const todasVisibles = elegidas !== null && visibles.length > 0 && visibles.every((p) => elegidas.includes(p.id))
-  // solo se muestran los filtros de tipos que existen en el clóset
+  // solo se muestran los filtros de tipos y colores que existen en el clóset
+  const colores = [{ id: 'todos', label: 'Todo color' }, ...COLORES.filter((c) => c.id === color || prendas?.some((p) => p.colores.includes(c.id)))]
   const categorias = OPC_CATEGORIA.filter((c) => c.id === 'todas' || prendas?.some((p) => p.categoria === c.id))
 
   return (
@@ -173,10 +176,11 @@ export function Closet() {
         {total > 0 && (
           <>
             <div className="mt-2">
-              <Chips opciones={categorias} seleccion={[cat]} onToggle={(c) => filtrar(c, ocasion)} enFila tamano="sm" />
+              <Chips opciones={categorias} seleccion={[cat]} onToggle={(cat) => filtrar({ cat })} enFila tamano="sm" />
             </div>
             <div className="flex justify-between">
-              <Desplegable opciones={OPC_OCASION} valor={ocasion} onCambio={(o) => filtrar(cat, o)} etiqueta="Filtrar por ocasión" />
+              <Desplegable opciones={OPC_OCASION} valor={ocasion} onCambio={(ocasion) => filtrar({ ocasion })} etiqueta="Filtrar por ocasión" />
+              <Desplegable opciones={colores} valor={color} onCambio={(color) => filtrar({ color })} etiqueta="Filtrar por color" />
               <Desplegable opciones={ORDENES} valor={orden} onCambio={ordenar} etiqueta="Ordenar prendas" />
             </div>
           </>
@@ -200,7 +204,7 @@ export function Closet() {
           {prendas && visibles.length === 0 ? (
             <div className="mt-16 text-center">
               <p className="text-suave">No hay prendas con esos filtros.</p>
-              <button type="button" onClick={() => filtrar('todas', 'todas')} className="mt-1 py-2 text-sm font-semibold text-acento">
+              <button type="button" onClick={() => filtrar(SIN_FILTROS)} className="mt-1 py-2 text-sm font-semibold text-acento">
                 Quitar filtros
               </button>
             </div>
