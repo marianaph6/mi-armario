@@ -4,7 +4,7 @@ import { registrarUso } from '../db/acciones'
 import { db, type Categoria, type Ocasion, type Outfit, type Prenda, type RegistroUso } from '../db/schema'
 import { prendasDe } from '../lib/usePrendas'
 import { CATEGORIAS, activa, categoriaDe, ocasionDe } from '../logic/catalogo'
-import { armonia, clave, queFalta, sugerir } from '../logic/sugerir'
+import { armonia, clave, queFalta, sugerir, sugerirCon } from '../logic/sugerir'
 import { Chips } from './Chips'
 import { FotoPrenda } from './FotoPrenda'
 import { SelectorPrendas } from './SelectorPrendas'
@@ -12,6 +12,8 @@ import { SelectorPrendas } from './SelectorPrendas'
 interface Props {
   ocasion: Ocasion
   clima?: 'calor' | 'frio'
+  /** id de una prenda que debe salir en todas las sugerencias */
+  con?: number
   porId: Map<number, Prenda>
   outfits: Outfit[]
   usos: RegistroUso[]
@@ -23,8 +25,11 @@ const esPrincipal = (p: Prenda) => ['superior', 'enterizo', 'inferior', 'pijama'
 const nombreDe = (p: Prenda) => p.nombre || p.subtipo || categoriaDe(p.categoria).label
 
 /** Outfit sugerido para la ocasión. Se monta con `key={ocasion}` para empezar de cero al cambiar de ocasión. */
-export function Sugerencia({ ocasion, clima, porId, outfits, usos }: Props) {
-  const generar = () => sugerir({ prendas: [...porId.values()], outfits, usos, ocasion, clima })
+export function Sugerencia({ ocasion, clima, con, porId, outfits, usos }: Props) {
+  const generar = () => {
+    const entrada = { prendas: [...porId.values()], outfits, usos, ocasion, clima }
+    return con === undefined ? sugerir(entrada) : sugerirCon(con, entrada)
+  }
   const [lista, setLista] = useState(generar)
   const [indice, setIndice] = useState(0)
   const [piezas, setPiezas] = useState<number[]>(() => lista[0]?.prendaIds ?? [])

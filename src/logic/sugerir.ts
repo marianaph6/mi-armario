@@ -225,3 +225,23 @@ export function sugerir({ prendas, outfits, usos, ocasion, clima, ahora = new Da
     puntaje: c.puntaje,
   }))
 }
+
+/** Sugerencias armadas alrededor de una prenda: sale en todas, aunque esté por lavar o no sea de la ocasión. */
+export function sugerirCon(id: number, entrada: Entrada): Sugerencia[] {
+  const fija = entrada.prendas.find((p) => p.id === id)
+  if (!fija) return sugerir(entrada)
+  // se quitan las que ocuparían su lugar (otra blusa, o un vestido en vez de la blusa)
+  const cuerpo: Categoria[] = ['superior', 'inferior', 'enterizo', 'bano']
+  const sobra = (c: Categoria) =>
+    c === fija.categoria || (cuerpo.includes(fija.categoria) && cuerpo.includes(c) && !(['superior', 'inferior'].includes(c) && ['superior', 'inferior'].includes(fija.categoria)))
+  const prendas = entrada.prendas.flatMap((p): PrendaLogica[] =>
+    p.id === id ? [{ ...p, estado: 'limpia', ocasiones: [entrada.ocasion], clima: 'todo' }] : sobra(p.categoria) ? [] : [p],
+  )
+  const unicas = new Map<string, Sugerencia>()
+  for (const s of sugerir({ ...entrada, prendas })) {
+    const con = s.prendaIds.includes(id) ? s : { prendaIds: [...s.prendaIds, id], puntaje: s.puntaje }
+    if (!unicas.has(clave(con.prendaIds))) unicas.set(clave(con.prendaIds), con)
+  }
+  // sin nada con qué combinarla sale sola, para completarla a mano
+  return unicas.size ? [...unicas.values()] : [{ prendaIds: [id], puntaje: 0 }]
+}

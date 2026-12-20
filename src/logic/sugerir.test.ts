@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Categoria, Ocasion, Outfit, RegistroUso } from '../db/schema'
-import { armonia, queFalta, sugerir, type PrendaLogica } from './sugerir'
+import { armonia, queFalta, sugerir, sugerirCon, type PrendaLogica } from './sugerir'
 
 const AHORA = new Date(2026, 10, 16, 9, 0)
 const hace = (dias: number) => new Date(AHORA.getTime() - dias * 86_400_000)
@@ -208,5 +208,30 @@ describe('sugerir con el día y tu gusto', () => {
     const r = sugerir({ ...base, ocasion: 'casual', prendas: [s1, s2, jean, falda, tenis, botas], outfits: [guardado], usos: [uso(guardado.prendaIds, 2, 'casual')] })
     expect(r[0].outfitId).toBeUndefined()
     expect(r[0].prendaIds.filter((id) => guardado.prendaIds.includes(id))).toHaveLength(2)
+  })
+})
+
+describe('sugerirCon', () => {
+  const gym = () => [prenda('superior'), prenda('superior'), prenda('inferior'), prenda('enterizo'), prenda('calzado')]
+
+  it('la prenda elegida sale en todas, aunque esté por lavar o sea de otra ocasión', () => {
+    const blusa = prenda('superior', { estado: 'lavar', ocasiones: ['oficina'] })
+    const prendas = [...gym(), blusa]
+    const r = sugerirCon(blusa.id, { ...base, prendas })
+    expect(r.length).toBeGreaterThan(0)
+    for (const s of r) expect(categorias(s.prendaIds, prendas)).toEqual(['calzado', 'inferior', 'superior'])
+    for (const s of r) expect(s.prendaIds).toContain(blusa.id)
+  })
+
+  it('un accesorio se suma a un outfit completo, sin repetir opciones', () => {
+    const bolso = prenda('accesorio')
+    const r = sugerirCon(bolso.id, { ...base, prendas: [...gym(), bolso] })
+    expect(r.every((s) => s.prendaIds.includes(bolso.id) && s.prendaIds.length >= 3)).toBe(true)
+    expect(new Set(r.map((s) => [...s.prendaIds].sort().join())).size).toBe(r.length)
+  })
+
+  it('sin nada con qué combinarla, sale sola', () => {
+    const blusa = prenda('superior')
+    expect(sugerirCon(blusa.id, { ...base, prendas: [blusa] })).toMatchObject([{ prendaIds: [blusa.id] }])
   })
 })

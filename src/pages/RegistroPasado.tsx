@@ -1,12 +1,12 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Chips } from '../components/Chips'
 import { Collage } from '../components/Collage'
 import { Colores } from '../components/Colores'
 import { SelectorPrendas } from '../components/SelectorPrendas'
-import { registrarUso } from '../db/acciones'
-import { db, type Categoria, type Ocasion } from '../db/schema'
+import { editarUso, registrarUso } from '../db/acciones'
+import { db, type Categoria, type Ocasion, type RegistroUso } from '../db/schema'
 import { inicioDeHoy } from '../lib/fechas'
 import { prendasDe } from '../lib/usePrendas'
 import { CATEGORIAS, OCASIONES, ocasionDe } from '../logic/catalogo'
@@ -36,7 +36,27 @@ export function RegistroPasado() {
   const [color, setColor] = useState<string>()
   const [verTodo, setVerTodo] = useState(false)
 
-  if (!prendas || !outfits) return null
+  // con ?editar=id se corrige un registro que ya existe
+  const editId = params.has('editar') ? Number(params.get('editar')) : undefined
+  const [original, setOriginal] = useState<RegistroUso>()
+  useEffect(() => {
+    if (editId === undefined) return
+    let vigente = true
+    db.usos.get(editId).then((u) => {
+      if (!vigente) return
+      if (!u) return navigate('/mas/historial', { replace: true })
+      setDia(aTexto(u.fecha))
+      setOcasion(u.ocasion)
+      setSeleccion(u.prendaIds)
+      setOutfitId(u.outfitId)
+      setOriginal(u)
+    })
+    return () => {
+      vigente = false
+    }
+  }, [editId, navigate])
+
+  if (!prendas || !outfits || (editId !== undefined && !original)) return null
 
   // con la ocasión elegida salen solo sus prendas (y las ya elegidas), salvo que pida ver todo el clóset
   const deOcasion = prendas.filter((p) => !ocasion || p.ocasiones.includes(ocasion) || seleccion.includes(p.id))
@@ -64,7 +84,10 @@ export function RegistroPasado() {
     const [a, m, d] = dia.split('-').map(Number)
     try {
       // a mediodía para que el día no cambie por la zona horaria; si es hoy, la hora actual
-      await registrarUso({ ocasion, prendaIds: seleccion, outfitId, fecha: dia === hoy ? undefined : new Date(a, m - 1, d, 12) })
+      const fecha = dia === hoy ? new Date() : new Date(a, m - 1, d, 12)
+      const datos = { ocasion, prendaIds: seleccion, outfitId }
+      if (original) await editarUso(original.id, { ...datos, fecha: dia === aTexto(original.fecha) ? original.fecha : fecha })
+      else await registrarUso({ ...datos, fecha })
       volver()
     } catch {
       setError('No se pudo guardar.')
@@ -78,7 +101,7 @@ export function RegistroPasado() {
         <button type="button" onClick={volver} className="-ml-2 px-2 py-2 text-acento">
           ‹ Volver
         </button>
-        <h1 className="font-serif text-xl">{deHoy ? '¿Qué te pusiste hoy?' : 'Registrar un día pasado'}</h1>
+        <h1 className="font-serif text-xl">{original ? 'Editar registro' : deHoy ? '¿Qué te pusiste hoy?' : 'Registrar un día pasado'}</h1>
         <span className="w-16" />
       </header>
 
@@ -171,7 +194,7 @@ export function RegistroPasado() {
             onClick={guardar}
             className="w-full rounded-full bg-acento px-4 py-3.5 font-semibold text-sobre-acento active:bg-acento-osc disabled:opacity-40"
           >
-            Guardar en el historial
+            {original ? 'Guardar cambios' : 'Guardar en el historial'}
           </button>
         </div>
       </div>
