@@ -50,10 +50,12 @@ export function Historial() {
 
   return (
     <>
-      <Link to="/mas" className="-ml-2 inline-block px-2 py-2 text-acento">
-        ‹ Más
-      </Link>
-      <h1 className="mb-1 font-serif text-[2.1rem] leading-tight tracking-tight">Historial</h1>
+      <header className="encabezado">
+        <Link to="/mas" className="-ml-2 inline-block px-2 py-1 text-acento">
+          ‹ Más
+        </Link>
+        <h1 className="font-serif text-[2.1rem] leading-tight tracking-tight">Historial</h1>
+      </header>
       <p className="mb-4 text-suave">Lo que te pusiste cada día. Si olvidaste registrar algún día, agrégalo aquí.</p>
 
       <Link

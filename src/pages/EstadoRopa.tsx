@@ -70,10 +70,12 @@ export function EstadoRopa() {
 
   return (
     <>
-      <Link to="/closet" className="-ml-2 inline-block px-2 py-2 text-acento">
-        ‹ Clóset
-      </Link>
-      <h1 className="font-serif text-[2.1rem] leading-tight tracking-tight">Estado de tu ropa</h1>
+      <header className="encabezado">
+        <Link to="/closet" className="-ml-2 inline-block px-2 py-1 text-acento">
+          ‹ Clóset
+        </Link>
+        <h1 className="font-serif text-[2.1rem] leading-tight tracking-tight">Estado de tu ropa</h1>
+      </header>
       <p className="mt-1 mb-4 text-suave">
         {total === 0
           ? 'Todavía no tienes prendas.'

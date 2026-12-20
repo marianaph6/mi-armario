@@ -17,7 +17,7 @@ import { RegistroPasado } from './pages/RegistroPasado'
 function ConNavegacion() {
   return (
     <>
-      <main className="mx-auto min-h-full max-w-lg px-4 pt-[calc(env(safe-area-inset-top)+1rem)] pb-[calc(env(safe-area-inset-bottom)+5.5rem)]">
+      <main className="mx-auto min-h-full max-w-lg px-4 pb-[calc(env(safe-area-inset-bottom)+5.5rem)]">
         <Outlet />
       </main>
       <BottomNav />
