@@ -21,9 +21,29 @@ export function Outfits() {
 
   return (
     <>
-      <header className="encabezado flex items-end justify-between">
-        <h1 className="font-serif text-[2.1rem] leading-tight tracking-tight">Outfits</h1>
-        {outfits && outfits.length > 0 && <p className="pb-1 text-sm text-suave">{outfits.length} guardados</p>}
+      <header className="encabezado">
+        <div className="flex items-end justify-between">
+          <h1 className="font-serif text-[2.1rem] leading-tight tracking-tight">Outfits</h1>
+          {outfits && outfits.length > 0 && (
+            <p className="pb-1 text-sm text-suave">
+              {outfits.length} {outfits.length === 1 ? 'guardado' : 'guardados'}
+            </p>
+          )}
+        </div>
+        {listo && outfits.length > 0 && (
+          <div className="mt-2">
+            <Chips
+              opciones={OPCIONES}
+              seleccion={[filtro]}
+              onToggle={(f) => {
+                setFiltro(f)
+                window.scrollTo(0, 0)
+              }}
+              enFila
+              tamano="sm"
+            />
+          </div>
+        )}
       </header>
 
       {listo && outfits.length === 0 ? (
@@ -44,12 +64,10 @@ export function Outfits() {
       ) : (
         listo && (
           <>
-            <Chips opciones={OPCIONES} seleccion={[filtro]} onToggle={setFiltro} enFila tamano="sm" />
-
             {visibles.length === 0 ? (
               <p className="mt-16 text-center text-suave">No tienes outfits para esta ocasión.</p>
             ) : (
-              <ul className="mt-4 grid grid-cols-2 gap-3">
+              <ul className="grid grid-cols-2 gap-3">
                 {visibles.map((o) => {
                   const ocasion = OCASIONES.find((x) => x.id === o.ocasion)!
                   return (

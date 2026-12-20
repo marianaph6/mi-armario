@@ -27,7 +27,7 @@ export function RegistroPasado() {
   const [params] = useSearchParams()
   const deHoy = params.get('dia') === 'hoy'
   const [dia, setDia] = useState(aTexto(deHoy ? inicioDeHoy() : new Date(inicioDeHoy().getTime() - 86_400_000)))
-  const [ocasion, setOcasion] = useState<Ocasion | null>(null)
+  const [ocasion, setOcasion] = useState<Ocasion | null>(OCASIONES.find((o) => o.id === params.get('ocasion'))?.id ?? null)
   const [seleccion, setSeleccion] = useState<number[]>([])
   const [outfitId, setOutfitId] = useState<number>()
   const [guardando, setGuardando] = useState(false)

@@ -1,4 +1,5 @@
-import { Navigate, Outlet, Route, Routes } from 'react-router-dom'
+import { useLayoutEffect } from 'react'
+import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import { BottomNav } from './components/BottomNav'
 import { AntesDeComprar } from './pages/AntesDeComprar'
 import { Ayuda } from './pages/Ayuda'
@@ -26,6 +27,12 @@ function ConNavegacion() {
 }
 
 export default function App() {
+  // cada pantalla abre desde arriba, no a la altura en que iba la anterior
+  const { pathname } = useLocation()
+  useLayoutEffect(() => {
+    // con llaves: en navegadores nuevos scrollTo devuelve una promesa y React no admite que el efecto la devuelva
+    window.scrollTo(0, 0)
+  }, [pathname])
   return (
     <Routes>
       <Route element={<ConNavegacion />}>

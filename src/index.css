@@ -30,6 +30,8 @@
     --color-acento-osc: #f0b2cf;
     --color-acento-claro: #3a2232;
     --color-sobre-acento: #26111d;
+    --color-red-700: #ff8f8a;
+    --color-green-700: #86d3a0;
     color-scheme: dark;
   }
 }
@@ -43,6 +45,8 @@
   --color-acento-osc: #f0b2cf;
   --color-acento-claro: #3a2232;
   --color-sobre-acento: #26111d;
+  --color-red-700: #ff8f8a;
+  --color-green-700: #86d3a0;
   color-scheme: dark;
 }
 
