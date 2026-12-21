@@ -5,6 +5,7 @@ import { db, type Categoria, type Ocasion, type Outfit, type Prenda, type Regist
 import { prendasDe } from '../lib/usePrendas'
 import { CATEGORIAS, activa, categoriaDe, ocasionDe } from '../logic/catalogo'
 import { armonia, clave, queFalta, sugerir, sugerirCon } from '../logic/sugerir'
+import { AvisoUso } from './AvisoUso'
 import { Chips } from './Chips'
 import { FotoPrenda } from './FotoPrenda'
 import { SelectorPrendas } from './SelectorPrendas'
@@ -176,6 +177,7 @@ export function Sugerencia({ ocasion, clima, con, porId, outfits, usos }: Props)
       )}
 
       {idea && <p className="mt-3 text-center font-serif text-[17px] text-suave italic">{idea}</p>}
+      {!registrado && <AvisoUso prendas={actuales} porId={porId} />}
 
       <div className="mt-4 flex gap-2">
         <button type="button" onClick={otra} className="flex-1 rounded-full bg-linea/70 py-3.5 text-sm font-semibold active:bg-linea">
@@ -197,6 +199,9 @@ export function Sugerencia({ ocasion, clima, con, porId, outfits, usos }: Props)
             Elegir prendas
           </button>
         )}
+        <Link to={`/historial/nuevo?planear=1&ocasion=${ocasion}&prendas=${piezas.join(',')}`} className="py-2">
+          Planear
+        </Link>
         {guardado ? (
           <span className="py-2 text-suave">Guardado</span>
         ) : (

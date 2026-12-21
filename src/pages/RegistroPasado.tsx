@@ -1,24 +1,23 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
+import { AvisoUso } from '../components/AvisoUso'
 import { Chips } from '../components/Chips'
 import { Collage } from '../components/Collage'
 import { Colores } from '../components/Colores'
 import { SelectorPrendas } from '../components/SelectorPrendas'
-import { editarUso, registrarUso } from '../db/acciones'
+import { editarUso, guardarPlan, leerPlanes, quitarPlan, registrarUso, type Plan } from '../db/acciones'
 import { db, type Categoria, type Ocasion, type RegistroUso } from '../db/schema'
-import { inicioDeHoy } from '../lib/fechas'
+import { diaISO as aTexto, inicioDeHoy } from '../lib/fechas'
 import { prendasDe } from '../lib/usePrendas'
 import { CATEGORIAS, OCASIONES, ocasionDe } from '../logic/catalogo'
 
-/** 'AAAA-MM-DD' en hora local, el formato de <input type="date">. */
-const aTexto = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 const OPC_CATEGORIA = [{ id: 'todas' as const, label: 'Todo' }, ...CATEGORIAS]
 const mismas = (a: number[], b: number[]) => a.length === b.length && a.every((x) => b.includes(x))
 
 export function RegistroPasado() {
   const navigate = useNavigate()
-  const volver = () => navigate(deHoy ? '/hoy' : '/mas/historial')
+  const volver = () => navigate(deHoy || planear ? '/hoy' : '/mas/historial')
   const prendas = useLiveQuery(() => db.prendas.orderBy('creada').reverse().toArray(), [])
   const outfits = useLiveQuery(() => db.outfits.toArray(), [])
 
@@ -26,9 +25,12 @@ export function RegistroPasado() {
   // desde el recordatorio llega con ?dia=hoy; si no, por defecto es ayer
   const [params] = useSearchParams()
   const deHoy = params.get('dia') === 'hoy'
-  const [dia, setDia] = useState(aTexto(deHoy ? inicioDeHoy() : new Date(inicioDeHoy().getTime() - 86_400_000)))
+  // con ?planear=1 se programa un outfit para hoy o un día que viene (por defecto mañana); con ?plan=id se cambia uno
+  const planId = params.has('plan') ? Number(params.get('plan')) : undefined
+  const planear = params.has('planear') || planId !== undefined
+  const [dia, setDia] = useState(aTexto(deHoy ? inicioDeHoy() : new Date(inicioDeHoy().getTime() + (planear ? 1 : -1) * 86_400_000)))
   const [ocasion, setOcasion] = useState<Ocasion | null>(OCASIONES.find((o) => o.id === params.get('ocasion'))?.id ?? null)
-  const [seleccion, setSeleccion] = useState<number[]>([])
+  const [seleccion, setSeleccion] = useState<number[]>(() => params.get('prendas')?.split(',').map(Number).filter(Boolean) ?? [])
   const [outfitId, setOutfitId] = useState<number>()
   const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState<string>()
@@ -56,7 +58,26 @@ export function RegistroPasado() {
     }
   }, [editId, navigate])
 
-  if (!prendas || !outfits || (editId !== undefined && !original)) return null
+  const [plan, setPlan] = useState<Plan>()
+  useEffect(() => {
+    if (planId === undefined) return
+    let vigente = true
+    leerPlanes().then((planes) => {
+      const p = planes.find((x) => x.id === planId)
+      if (!vigente) return
+      if (!p) return navigate('/hoy', { replace: true })
+      setDia(p.dia)
+      setOcasion(p.ocasion)
+      setSeleccion(p.prendaIds)
+      setOutfitId(p.outfitId)
+      setPlan(p)
+    })
+    return () => {
+      vigente = false
+    }
+  }, [planId, navigate])
+
+  if (!prendas || !outfits || (editId !== undefined && !original) || (planId !== undefined && !plan)) return null
 
   // con la ocasión elegida salen solo sus prendas (y las ya elegidas), salvo que pida ver todo el clóset
   const deOcasion = prendas.filter((p) => !ocasion || p.ocasiones.includes(ocasion) || seleccion.includes(p.id))
@@ -69,7 +90,7 @@ export function RegistroPasado() {
 
   const porId = new Map(prendas.map((p) => [p.id, p]))
   const guardados = outfits.filter((o) => o.ocasion === ocasion)
-  const falta = !dia || dia > hoy ? 'Elige un día que ya pasó' : !ocasion ? 'Elige la ocasión' : seleccion.length === 0 ? 'Elige qué te pusiste' : null
+  const falta = planear && (!dia || dia < hoy) ? 'Elige hoy o un día que viene' : !planear && (!dia || dia > hoy) ? 'Elige un día que ya pasó' : !ocasion ? 'Elige la ocasión' : seleccion.length === 0 ? 'Elige qué te pusiste' : null
 
   const alternar = (pid: number) => {
     const nueva = seleccion.includes(pid) ? seleccion.filter((x) => x !== pid) : [...seleccion, pid]
@@ -86,7 +107,8 @@ export function RegistroPasado() {
       // a mediodía para que el día no cambie por la zona horaria; si es hoy, la hora actual
       const fecha = dia === hoy ? new Date() : new Date(a, m - 1, d, 12)
       const datos = { ocasion, prendaIds: seleccion, outfitId }
-      if (original) await editarUso(original.id, { ...datos, fecha: dia === aTexto(original.fecha) ? original.fecha : fecha })
+      if (planear) await guardarPlan({ ...datos, dia, id: plan?.id })
+      else if (original) await editarUso(original.id, { ...datos, fecha: dia === aTexto(original.fecha) ? original.fecha : fecha })
       else await registrarUso({ ...datos, fecha })
       volver()
     } catch {
@@ -96,13 +118,19 @@ export function RegistroPasado() {
   }
 
   return (
-    <div className="mx-auto min-h-full max-w-lg px-4 pb-[calc(env(safe-area-inset-bottom)+7.5rem)]">
+    <div className="mx-auto min-h-full max-w-lg px-4 pb-[calc(env(safe-area-inset-bottom)+11rem)]">
       <header className="encabezado flex items-center justify-between">
         <button type="button" onClick={volver} className="-ml-2 px-2 py-2 text-acento">
           ‹ Volver
         </button>
-        <h1 className="font-serif text-xl">{original ? 'Editar registro' : deHoy ? '¿Qué te pusiste hoy?' : 'Registrar un día pasado'}</h1>
-        <span className="w-16" />
+        <h1 className="font-serif text-xl">{plan ? 'Cambiar plan' : planear ? 'Planear un outfit' : original ? 'Editar registro' : deHoy ? '¿Qué te pusiste hoy?' : 'Registrar un día pasado'}</h1>
+        {plan ? (
+          <button type="button" onClick={() => quitarPlan(plan.id).then(volver)} className="-mr-2 px-2 py-2 text-red-700">
+            Quitar
+          </button>
+        ) : (
+          <span className="w-16" />
+        )}
       </header>
 
       <div className="space-y-5">
@@ -111,7 +139,8 @@ export function RegistroPasado() {
           <input
             type="date"
             value={dia}
-            max={hoy}
+            min={planear ? hoy : undefined}
+            max={planear ? undefined : hoy}
             onChange={(e) => setDia(e.target.value)}
             className="rounded-xl border border-linea bg-fondo px-3 py-2 outline-none focus:border-tinta"
           />
@@ -132,7 +161,7 @@ export function RegistroPasado() {
 
         {guardados.length > 0 && (
           <section>
-            <h2 className="mb-2 text-[15px] font-semibold text-tinta">¿Fue uno de tus outfits?</h2>
+            <h2 className="mb-2 text-[15px] font-semibold text-tinta">{planear ? 'Usar uno de tus outfits' : '¿Fue uno de tus outfits?'}</h2>
             <ul className="sin-barra -mx-4 flex gap-2 overflow-x-auto px-4">
               {guardados.map((o) => (
                 <li key={o.id} className="w-24 shrink-0">
@@ -158,7 +187,7 @@ export function RegistroPasado() {
           <p className="text-center text-suave">Tu clóset está vacío. Agrega prendas primero.</p>
         ) : (
           <>
-            <p className="text-sm text-suave">{seleccion.length === 0 ? 'Toca las prendas que usaste:' : `${seleccion.length} prendas elegidas`}</p>
+            <p className="text-sm text-suave">{seleccion.length === 0 ? (planear ? 'Toca las prendas que te vas a poner:' : 'Toca las prendas que usaste:') : `${seleccion.length} prendas elegidas`}</p>
             <div className="space-y-2.5">
               <Chips opciones={categorias} seleccion={[cat]} onToggle={setCat} enFila tamano="sm" />
               {colores.length > 1 && <Colores ids={colores} seleccion={color ? [color] : []} onToggle={(c) => setColor(color === c ? undefined : c)} />}
@@ -187,6 +216,11 @@ export function RegistroPasado() {
 
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-linea bg-fondo/95 px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] backdrop-blur">
         <div className="mx-auto max-w-lg">
+          {!original && seleccion.length > 0 && (
+            <div className="-mt-1 mb-2">
+              <AvisoUso prendas={prendasDe(seleccion, porId)} porId={porId} />
+            </div>
+          )}
           {(error || falta) && <p className={`mb-2 text-center text-sm ${error ? 'text-red-700' : 'text-suave'}`}>{error ?? falta}</p>}
           <button
             type="button"
@@ -194,7 +228,7 @@ export function RegistroPasado() {
             onClick={guardar}
             className="w-full rounded-full bg-acento px-4 py-3.5 font-semibold text-sobre-acento active:bg-acento-osc disabled:opacity-40"
           >
-            {original ? 'Guardar cambios' : 'Guardar en el historial'}
+            {planear ? 'Guardar plan' : original ? 'Guardar cambios' : 'Guardar en el historial'}
           </button>
         </div>
       </div>

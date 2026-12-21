@@ -26,3 +26,17 @@ export function haceCuanto(fecha?: Date) {
 }
 
 export const hora = (fecha: Date) => fecha.toLocaleTimeString('es', { hour: 'numeric', minute: '2-digit' })
+
+/** 'AAAA-MM-DD' en hora local (el formato de <input type="date">). */
+export const diaISO = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+
+/** "Mañana", "Hoy" o "Lunes 22 dic" para un día 'AAAA-MM-DD'. */
+export function nombreDia(dia: string) {
+  const [a, m, d] = dia.split('-').map(Number)
+  const fecha = new Date(a, m - 1, d)
+  const dias = Math.round((fecha.getTime() - inicioDeHoy().getTime()) / 86_400_000)
+  if (dias === 0) return 'Hoy'
+  if (dias === 1) return 'Mañana'
+  const texto = fecha.toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'short' })
+  return texto[0].toUpperCase() + texto.slice(1)
+}

@@ -5,11 +5,12 @@ import { Chips } from '../components/Chips'
 import { Collage } from '../components/Collage'
 import { Desplegable } from '../components/Desplegable'
 import { FotoPrenda } from '../components/FotoPrenda'
+import { AvisoUso } from '../components/AvisoUso'
 import { Sugerencia } from '../components/Sugerencia'
-import { deshacerUso, registrarUso } from '../db/acciones'
+import { deshacerUso, leerPlanes, registrarUso, usarPlan } from '../db/acciones'
 import { db, type Ocasion, type Outfit } from '../db/schema'
 import { DIAS_AVISO, diasSinRespaldo } from '../logic/backup'
-import { haceCuanto, hora, inicioDeHoy } from '../lib/fechas'
+import { haceCuanto, hora, inicioDeHoy, nombreDia } from '../lib/fechas'
 import { prendasDe, usePrendasPorId } from '../lib/usePrendas'
 import { ESTADOS, OCASIONES, categoriaDe, ocasionDe } from '../logic/catalogo'
 
@@ -65,6 +66,9 @@ export function Hoy() {
   // llega desde una prenda: las sugerencias se arman alrededor de ella
   const con = porId?.get(Number(params.get('prenda')))
   const usosHoy = usosRecientes?.filter((u) => u.fecha >= inicioDeHoy()).sort((a, b) => b.fecha.getTime() - a.fecha.getTime())
+  const planes = useLiveQuery(leerPlanes, [])
+  const planesHoy = planes?.filter((p) => p.dia === hoyISO())
+  const proximos = planes?.filter((p) => p.dia > hoyISO())
   const sinRespaldo = useLiveQuery(diasSinRespaldo, []) ?? 0
   const [recien, setRecien] = useState<number>()
   const [sinRegistro, setSinRegistro] = useState(leerSinRegistro)
@@ -120,6 +124,29 @@ export function Hoy() {
         </section>
       )}
 
+      {porId &&
+        planesHoy?.map((p) => (
+          <section key={p.id} className="mb-5 rounded-2xl bg-papel p-4" aria-label="Plan de hoy">
+            <div className="flex items-baseline justify-between">
+              <h2 className="text-[15px] font-semibold">Para hoy planeaste · {ocasionDe(p.ocasion).label}</h2>
+              <Link to={`/historial/nuevo?plan=${p.id}`} className="-my-2 py-2 text-sm font-medium text-acento">
+                Cambiar
+              </Link>
+            </div>
+            <ul className="sin-barra mt-3 flex gap-2 overflow-x-auto">
+              {prendasDe(p.prendaIds, porId).map((x) => (
+                <li key={x.id} className="shrink-0">
+                  <FotoPrenda blob={x.miniatura} alt={x.nombre || x.subtipo || categoriaDe(x.categoria).label} className="h-24 w-18 rounded-lg" />
+                </li>
+              ))}
+            </ul>
+            <AvisoUso prendas={prendasDe(p.prendaIds, porId)} porId={porId} />
+            <button type="button" onClick={() => usarPlan(p)} className="mt-3 w-full rounded-full bg-tinta py-3 text-sm font-semibold text-papel">
+              Me lo pongo
+            </button>
+          </section>
+        ))}
+
       {sinRespaldo > DIAS_AVISO && (
         <Link to="/mas" className="mb-4 flex justify-between text-sm text-acento">
           <span>Llevas {sinRespaldo} días sin copia de seguridad</span>
@@ -153,6 +180,34 @@ export function Hoy() {
             </p>
           )}
           <Sugerencia key={`${ocasion}-${clima}-${con?.id}`} con={con?.id} ocasion={ocasion} clima={clima === 'templado' ? undefined : clima} porId={porId} outfits={todos} usos={usosRecientes} />
+
+      {porId && proximos && proximos.length > 0 && (
+        <section className="mt-8">
+          <h2 className="mb-2 text-[15px] font-semibold text-tinta">Próximos días</h2>
+          <ul className="divide-y divide-linea rounded-2xl bg-papel px-3">
+            {proximos.map((p) => (
+              <li key={p.id}>
+                <Link to={`/historial/nuevo?plan=${p.id}`} className="flex items-center gap-3 py-2.5">
+                  <div className="w-24 shrink-0">
+                    <p className="text-sm font-semibold">{nombreDia(p.dia)}</p>
+                    <p className="text-xs text-suave">{ocasionDe(p.ocasion).label}</p>
+                  </div>
+                  <ul className="flex min-w-0 flex-1 gap-1.5 overflow-hidden">
+                    {prendasDe(p.prendaIds, porId).map((x) => (
+                      <li key={x.id} className="shrink-0">
+                        <FotoPrenda blob={x.miniatura} alt={x.nombre || x.subtipo || categoriaDe(x.categoria).label} className="h-14 w-11 rounded-md" />
+                      </li>
+                    ))}
+                  </ul>
+                  <span className="text-xl text-suave" aria-hidden>
+                    ›
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {porId && usosHoy && usosHoy.length > 0 && (
         <section className="mt-8">
@@ -234,6 +289,9 @@ export function Hoy() {
 
           <Link to={`/outfits/nuevo?ocasion=${ocasion}&desde=hoy`} className="mt-6 block py-2 text-center text-sm font-medium text-acento">
             Crear un outfit de {ocasionDe(ocasion).label.toLowerCase()}
+          </Link>
+          <Link to={`/historial/nuevo?planear=1&ocasion=${ocasion}`} className="block py-2 text-center text-sm font-medium text-acento">
+            Planear un outfit para otro día
           </Link>
           <Link to="/historial/nuevo" className="block py-2 text-center text-sm text-suave">
             Registrar otro día

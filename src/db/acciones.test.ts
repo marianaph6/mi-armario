@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, expect, it } from 'vitest'
-import { cambiarCategoria, cambiarOcasion, cambiarEstado, cambiarSubtipo, deshacerUso, editarUso, registrarUso, revisarLavado } from './acciones'
+import { cambiarCategoria, cambiarOcasion, cambiarEstado, cambiarSubtipo, deshacerUso, editarUso, guardarPlan, leerPlanes, registrarUso, usarPlan, revisarLavado } from './acciones'
 import { db, type Categoria } from './schema'
 
 const prenda = (categoria: Categoria) =>
@@ -77,4 +77,21 @@ it('deshacer un uso limpia lo que ese uso mandó a lavar, pero respeta lo que ya
   await deshacerUso((await db.usos.toArray())[0].id)
   expect(await db.prendas.get(a)).toMatchObject({ usos: 0, estado: 'limpia' })
   expect(await db.prendas.get(jean)).toMatchObject({ usos: 0, estado: 'donar' })
+})
+
+it('planear: los días pasados se descartan, se puede cambiar un plan y al usarlo pasa al historial', async () => {
+  const blusa = await prenda('superior')
+  const dia = (n: number) => new Date(Date.now() + n * 86_400_000).toLocaleDateString('sv')
+  await db.meta.put({ clave: 'planes', valor: [{ id: 1, dia: dia(-1), ocasion: 'casa', prendaIds: [blusa] }] })
+  await guardarPlan({ dia: dia(3), ocasion: 'gym', prendaIds: [blusa] })
+  await guardarPlan({ dia: dia(0), ocasion: 'casa', prendaIds: [blusa] })
+  let planes = await leerPlanes()
+  expect(planes.map((p) => p.dia)).toEqual([dia(0), dia(3)])
+  await guardarPlan({ ...planes[1], ocasion: 'oficina' })
+  planes = await leerPlanes()
+  expect(planes).toHaveLength(2)
+  expect(planes[1].ocasion).toBe('oficina')
+  await usarPlan(planes[0])
+  expect(await leerPlanes()).toHaveLength(1)
+  expect(await db.usos.toArray()).toMatchObject([{ ocasion: 'casa', prendaIds: [blusa] }])
 })
