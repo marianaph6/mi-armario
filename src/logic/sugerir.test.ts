@@ -80,6 +80,13 @@ describe('sugerir', () => {
     expect(r[0].prendaIds).toContain(olvidada.id)
   })
 
+  it('evita lo que ya planeaste para los próximos días', () => {
+    const prendas = [prenda('superior'), prenda('superior'), prenda('inferior')]
+    const [blusa, camisa] = prendas
+    expect(sugerir({ ...base, prendas, reservadas: [blusa.id] })[0].prendaIds).toContain(camisa.id)
+    expect(sugerir({ ...base, prendas, reservadas: [camisa.id] })[0].prendaIds).toContain(blusa.id)
+  })
+
   it('no repite como primera opción el outfit usado en los últimos 7 días', () => {
     const [s1, s2, inf, cal] = [prenda('superior'), prenda('superior'), prenda('inferior'), prenda('calzado')]
     const usado = [s1.id, inf.id, cal.id]

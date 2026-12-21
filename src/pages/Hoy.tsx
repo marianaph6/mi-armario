@@ -69,6 +69,7 @@ export function Hoy() {
   const planes = useLiveQuery(leerPlanes, [])
   const planesHoy = planes?.filter((p) => p.dia === hoyISO())
   const proximos = planes?.filter((p) => p.dia > hoyISO())
+  const reservadas = proximos?.flatMap((p) => p.prendaIds)
   const sinRespaldo = useLiveQuery(diasSinRespaldo, []) ?? 0
   const [recien, setRecien] = useState<number>()
   const [sinRegistro, setSinRegistro] = useState(leerSinRegistro)
@@ -110,12 +111,21 @@ export function Hoy() {
       {recordar && (
         <section className="mb-5 rounded-2xl bg-acento-claro p-4" aria-label="Recordatorio">
           <h2 className="font-serif text-xl">¿Qué te pusiste hoy?</h2>
+          {planesHoy?.[0] && (
+            <button
+              type="button"
+              onClick={() => usarPlan(planesHoy[0])}
+              className="mt-3 w-full rounded-full bg-acento py-2.5 text-sm font-semibold text-sobre-acento active:bg-acento-osc"
+            >
+              Lo que planeé para {ocasionDe(planesHoy[0].ocasion).label.toLowerCase()}
+            </button>
+          )}
           <div className="mt-3 flex gap-2">
             <Link
               to={`/historial/nuevo?dia=hoy&ocasion=${ocasion}`}
-              className="flex-[1.4] rounded-full bg-acento py-2.5 text-center text-sm font-semibold text-sobre-acento active:bg-acento-osc"
+              className={`flex-[1.4] rounded-full py-2.5 text-center text-sm font-semibold ${planesHoy?.[0] ? 'bg-papel' : 'bg-acento text-sobre-acento active:bg-acento-osc'}`}
             >
-              Elegir lo que me puse
+              {planesHoy?.[0] ? 'Otra cosa' : 'Elegir lo que me puse'}
             </Link>
             <button type="button" onClick={noMeCambie} className="flex-1 rounded-full py-2.5 text-sm font-medium">
               No me cambié
@@ -167,7 +177,7 @@ export function Hoy() {
         />
       )}
 
-      {ocasion && porId && todos && outfits && usosRecientes && (
+      {ocasion && porId && todos && outfits && usosRecientes && planes && (
         <section className="mt-4">
           {con && (
             <p className="mb-3 flex items-center justify-between gap-3 text-sm text-suave">
@@ -179,7 +189,7 @@ export function Hoy() {
               </button>
             </p>
           )}
-          <Sugerencia key={`${ocasion}-${clima}-${con?.id}`} con={con?.id} ocasion={ocasion} clima={clima === 'templado' ? undefined : clima} porId={porId} outfits={todos} usos={usosRecientes} />
+          <Sugerencia key={`${ocasion}-${clima}-${con?.id}`} con={con?.id} ocasion={ocasion} clima={clima === 'templado' ? undefined : clima} porId={porId} outfits={todos} usos={usosRecientes} reservadas={reservadas} />
 
       {porId && proximos && proximos.length > 0 && (
         <section className="mt-8">
