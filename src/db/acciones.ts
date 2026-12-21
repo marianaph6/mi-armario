@@ -1,4 +1,4 @@
-import { inicioDeHoy } from '../lib/fechas'
+import { diaISO, inicioDeHoy } from '../lib/fechas'
 import { categoriaDe } from '../logic/catalogo'
 import { tocaLavar, type ConfigLavado } from '../logic/lavado'
 import { db, type Categoria, type Estado, type Ocasion } from './schema'
@@ -182,4 +182,45 @@ export async function revisarLavado(): Promise<number> {
     await db.meta.put({ clave: CLAVE_LAVADO, valor: { ...config, ultimo: Date.now() } satisfies ConfigLavado })
     return ids.length
   })
+}
+
+// --- Planes: outfits programados para un día ---
+// shortcut: se guardan solo en este celular (no van a la nube ni a la copia de seguridad); para sincronizarlos hace falta una tabla en Supabase
+
+export interface Plan {
+  id: number
+  /** 'AAAA-MM-DD' */
+  dia: string
+  ocasion: Ocasion
+  prendaIds: number[]
+  outfitId?: number
+}
+
+const CLAVE_PLANES = 'planes'
+const todosLosPlanes = async () => ((await db.meta.get(CLAVE_PLANES))?.valor as Plan[] | undefined) ?? []
+
+/** Los planes de hoy en adelante, en orden; los de días que ya pasaron no se muestran. */
+export async function leerPlanes(): Promise<Plan[]> {
+  const hoy = diaISO(new Date())
+  return (await todosLosPlanes()).filter((p) => p.dia >= hoy).sort((a, b) => a.dia.localeCompare(b.dia) || a.id - b.id)
+}
+
+/** Crea un plan o, con `id`, cambia uno que ya existe. */
+export async function guardarPlan(plan: Omit<Plan, 'id'> & { id?: number }) {
+  await db.transaction('rw', db.meta, async () => {
+    const otros = (await leerPlanes()).filter((p) => p.id !== plan.id)
+    await db.meta.put({ clave: CLAVE_PLANES, valor: [...otros, { ...plan, id: plan.id ?? Date.now() }] satisfies Plan[] })
+  })
+}
+
+export async function quitarPlan(id: number) {
+  await db.transaction('rw', db.meta, async () => {
+    await db.meta.put({ clave: CLAVE_PLANES, valor: (await leerPlanes()).filter((p) => p.id !== id) })
+  })
+}
+
+/** "Me lo pongo" de un plan: queda en el historial y deja de estar planeado. */
+export async function usarPlan(plan: Plan) {
+  await registrarUso({ ocasion: plan.ocasion, prendaIds: plan.prendaIds, outfitId: plan.outfitId })
+  await quitarPlan(plan.id)
 }

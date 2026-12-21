@@ -6,6 +6,7 @@ import { Desplegable } from '../components/Desplegable'
 import { FotoPrenda } from '../components/FotoPrenda'
 import { cambiarCategoria, cambiarEstado, cambiarOcasion, cambiarSubtipo } from '../db/acciones'
 import { contadorDias, haceCuanto } from '../lib/fechas'
+import { prendasDe, usePrendasPorId } from '../lib/usePrendas'
 import { db, type Categoria, type Ocasion, type Prenda } from '../db/schema'
 import { ORDENES, comparar, type Orden } from '../logic/orden'
 import { CATEGORIAS, COLORES, ESTADOS, OCASIONES, activa, categoriaDe, estadoDe } from '../logic/catalogo'
@@ -89,6 +90,48 @@ function EditarVarias({ elegidas, todas, onTodas, onTipoCambiado }: { elegidas: 
   )
 }
 
+const nombreDe = (p: Prenda) => p.nombre || p.subtipo || categoriaDe(p.categoria).label
+
+/** Hoja con el último outfit en que usaste la prenda (se abre al tocar sus días sin usar). */
+function UltimoOutfit({ prenda, onCerrar }: { prenda: Prenda; onCerrar: () => void }) {
+  const porId = usePrendasPorId()
+  const usos = useLiveQuery(() => db.usos.where('prendaIds').equals(prenda.id).reverse().sortBy('fecha'), [prenda.id])
+  const uso = usos?.[0]
+  if (!porId || !usos) return null
+  return (
+    <div className="fixed inset-0 z-30 flex items-end bg-black/40" onClick={onCerrar}>
+      <div role="dialog" aria-label={`Último outfit con ${nombreDe(prenda)}`} onClick={(e) => e.stopPropagation()} className="mx-auto w-full max-w-lg rounded-t-3xl bg-fondo px-4 pt-5 pb-[calc(env(safe-area-inset-bottom)+1rem)]">
+        <h3 className="font-serif text-2xl">Último outfit con {nombreDe(prenda)}</h3>
+        {uso ? (
+          <>
+            <p className="mt-1 text-sm text-suave first-letter:uppercase">
+              {haceCuanto(uso.fecha)} · {uso.fecha.toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' })} · {OCASIONES.find((o) => o.id === uso.ocasion)?.label}
+            </p>
+            <ul className="sin-barra mt-4 flex gap-2 overflow-x-auto">
+              {prendasDe(uso.prendaIds, porId).map((p) => (
+                <li key={p.id} className="shrink-0">
+                  <FotoPrenda blob={p.miniatura} alt={nombreDe(p)} className={`h-32 w-24 rounded-xl ${p.id === prenda.id ? 'ring-2 ring-acento ring-offset-2 ring-offset-fondo' : ''}`} />
+                </li>
+              ))}
+            </ul>
+            {usos.length > 1 && <p className="mt-3 text-sm text-suave">La has usado {usos.length} veces en total.</p>}
+          </>
+        ) : (
+          <p className="mt-2 text-suave">Todavía no la has usado.</p>
+        )}
+        <div className="mt-5 flex gap-2">
+          <Link to={`/closet/${prenda.id}`} className="flex-1 rounded-full border border-tinta py-3 text-center text-sm font-semibold">
+            Ver prenda
+          </Link>
+          <button type="button" onClick={onCerrar} className="flex-1 rounded-full bg-tinta py-3 text-sm font-semibold text-papel">
+            Cerrar
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 const OPC_OCASION = [{ id: 'todas' as const, label: 'Toda ocasión' }, ...OCASIONES]
 const OPC_CATEGORIA = [{ id: 'todas' as const, label: 'Todo' }, ...CATEGORIAS]
 
@@ -137,6 +180,7 @@ export function Closet() {
   }
   // null = modo normal; un arreglo = eligiendo prendas para cambiarlas en grupo
   const [elegidas, setElegidas] = useState<number[] | null>(null)
+  const [verUso, setVerUso] = useState<Prenda>()
   const alternar = (id: number) => setElegidas((s) => (s!.includes(id) ? s!.filter((x) => x !== id) : [...s!, id]))
 
   const visibles = useMemo(
@@ -248,9 +292,18 @@ export function Closet() {
                         </span>
                       )}
                     </Link>
-                    <p className="mt-1 text-center text-xs text-suave" aria-label={p.ultimoUso ? `Usada ${haceCuanto(p.ultimoUso)}` : 'Sin usar'}>
-                      {contadorDias(p.ultimoUso)}
-                    </p>
+                    {p.ultimoUso && !elegidas ? (
+                      <button
+                        type="button"
+                        onClick={() => setVerUso(p)}
+                        aria-label={`Usada ${haceCuanto(p.ultimoUso)}. Ver el último outfit`}
+                        className="mt-0.5 block w-full py-0.5 text-center text-xs text-suave underline decoration-linea underline-offset-2"
+                      >
+                        {contadorDias(p.ultimoUso)}
+                      </button>
+                    ) : (
+                      <p className="mt-1 text-center text-xs text-suave">{contadorDias(p.ultimoUso)}</p>
+                    )}
                   </li>
                 )
               })}
@@ -274,6 +327,7 @@ export function Closet() {
           </Link>
           )}
           {elegidas && <div className="h-44" />}
+          {verUso && <UltimoOutfit prenda={verUso} onCerrar={() => setVerUso(undefined)} />}
         </>
       )}
     </>
