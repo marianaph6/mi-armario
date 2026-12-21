@@ -30,7 +30,7 @@ export function RegistroPasado() {
   const planear = params.has('planear') || planId !== undefined
   const [dia, setDia] = useState(aTexto(deHoy ? inicioDeHoy() : new Date(inicioDeHoy().getTime() + (planear ? 1 : -1) * 86_400_000)))
   const [ocasion, setOcasion] = useState<Ocasion | null>(OCASIONES.find((o) => o.id === params.get('ocasion'))?.id ?? null)
-  const [seleccion, setSeleccion] = useState<number[]>(() => params.get('prendas')?.split(',').map(Number).filter(Boolean) ?? [])
+  const [seleccion, setSeleccion] = useState<number[]>([])
   const [outfitId, setOutfitId] = useState<number>()
   const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState<string>()

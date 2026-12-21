@@ -199,7 +199,7 @@ export function Sugerencia({ ocasion, clima, con, porId, outfits, usos }: Props)
             Elegir prendas
           </button>
         )}
-        <Link to={`/historial/nuevo?planear=1&ocasion=${ocasion}&prendas=${piezas.join(',')}`} className="py-2">
+        <Link to={`/historial/nuevo?planear=1&ocasion=${ocasion}`} className="py-2">
           Planear
         </Link>
         {guardado ? (
