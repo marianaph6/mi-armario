@@ -27,3 +27,17 @@ export function ultimosUsos<P extends ConUso>(prendas: P[], usos: RegistroUso[],
     .sort((a, b) => b.ultimoUso!.getTime() - a.ultimoUso!.getTime())
   return { aplica, combinacion: fechas.length ? new Date(Math.max(...fechas)) : undefined, recientes }
 }
+
+const DIA = 86_400_000
+
+/**
+ * Alerta para no repetir: la combinación ya está planeada para otro día, o te la pusiste hace una semana o menos.
+ * `planeadaPara` es el nombre del día ("Mañana", "Jueves 24 dic"). Sin nada que avisar devuelve undefined.
+ */
+export function alertaRepetir(combinacion: Date | undefined, planeadaPara: string | undefined, ahora = new Date()) {
+  if (planeadaPara) return `Ya planeaste esta combinación para ${planeadaPara === 'Hoy' || planeadaPara === 'Mañana' ? planeadaPara.toLowerCase() : `el ${planeadaPara.toLowerCase()}`}`
+  if (!combinacion) return undefined
+  const dias = Math.round((dia(ahora) - dia(combinacion)) / DIA)
+  if (dias > DIAS_RECIENTE) return undefined
+  return `Te pusiste esta combinación ${dias <= 0 ? 'hoy' : dias === 1 ? 'ayer' : `hace ${dias} días`}`
+}

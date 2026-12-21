@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { AvisoUso } from '../components/AvisoUso'
+import { AvisoUso, useAvisoUso } from '../components/AvisoUso'
 import { Chips } from '../components/Chips'
 import { Collage } from '../components/Collage'
 import { Colores } from '../components/Colores'
@@ -77,6 +77,12 @@ export function RegistroPasado() {
     }
   }, [planId, navigate])
 
+  // al planear se avisa si la combinación se repite muy pronto (usada hace poco o ya planeada para otro día)
+  const planes = useLiveQuery(() => (planear ? leerPlanes() : []), [planear])
+  const otrosPlanes = planes?.filter((p) => p.id !== planId)
+  const porId = new Map((prendas ?? []).map((p) => [p.id, p]))
+  const aviso = useAvisoUso(prendasDe(seleccion, porId), porId, otrosPlanes)
+
   if (!prendas || !outfits || (editId !== undefined && !original) || (planId !== undefined && !plan)) return null
 
   // con la ocasión elegida salen solo sus prendas (y las ya elegidas), salvo que pida ver todo el clóset
@@ -88,9 +94,8 @@ export function RegistroPasado() {
   const colores = [...new Set(mostradas.flatMap((p) => p.colores))]
   const visibles = mostradas.filter((p) => (cat === 'todas' || p.categoria === cat) && (!color || p.colores.includes(color)))
 
-  const porId = new Map(prendas.map((p) => [p.id, p]))
   const guardados = outfits.filter((o) => o.ocasion === ocasion)
-  const falta = planear && (!dia || dia < hoy) ? 'Elige hoy o un día que viene' : !planear && (!dia || dia > hoy) ? 'Elige un día que ya pasó' : !ocasion ? 'Elige la ocasión' : seleccion.length === 0 ? 'Elige qué te pusiste' : null
+  const falta = planear && (!dia || dia < hoy) ? 'Elige hoy o un día que viene' : !planear && (!dia || dia > hoy) ? 'Elige un día que ya pasó' : !ocasion ? 'Elige la ocasión' : seleccion.length === 0 ? (planear ? 'Elige qué te vas a poner' : 'Elige qué te pusiste') : null
 
   const alternar = (pid: number) => {
     const nueva = seleccion.includes(pid) ? seleccion.filter((x) => x !== pid) : [...seleccion, pid]
@@ -101,6 +106,7 @@ export function RegistroPasado() {
 
   async function guardar() {
     if (falta || !ocasion) return
+    if (planear && aviso?.alerta && !confirm(`${aviso.alerta}. ¿Planearla igual?`)) return
     setGuardando(true)
     const [a, m, d] = dia.split('-').map(Number)
     try {
@@ -218,7 +224,7 @@ export function RegistroPasado() {
         <div className="mx-auto max-w-lg">
           {!original && seleccion.length > 0 && (
             <div className="-mt-1 mb-2">
-              <AvisoUso prendas={prendasDe(seleccion, porId)} porId={porId} />
+              <AvisoUso prendas={prendasDe(seleccion, porId)} porId={porId} planes={planear ? otrosPlanes : undefined} />
             </div>
           )}
           {(error || falta) && <p className={`mb-2 text-center text-sm ${error ? 'text-red-700' : 'text-suave'}`}>{error ?? falta}</p>}
