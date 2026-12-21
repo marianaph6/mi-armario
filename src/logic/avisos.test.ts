@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Categoria, RegistroUso } from '../db/schema'
-import { ultimosUsos } from './avisos'
+import { alertaRepetir, ultimosUsos } from './avisos'
 
 const AHORA = new Date(2026, 11, 20, 9)
 const hace = (d: number) => new Date(AHORA.getTime() - d * 86_400_000)
@@ -29,5 +29,16 @@ describe('ultimosUsos', () => {
 
   it('con una sola prenda de vestir no habla de combinación', () => {
     expect(ultimosUsos([blusa, tenis], usos, porId, AHORA).aplica).toBe(false)
+  })
+})
+
+describe('alertaRepetir', () => {
+  it('avisa si la usaste hace una semana o menos, o si ya está planeada', () => {
+    expect(alertaRepetir(hace(2), undefined, AHORA)).toBe('Te pusiste esta combinación hace 2 días')
+    expect(alertaRepetir(hace(1), undefined, AHORA)).toBe('Te pusiste esta combinación ayer')
+    expect(alertaRepetir(hace(20), undefined, AHORA)).toBeUndefined()
+    expect(alertaRepetir(undefined, undefined, AHORA)).toBeUndefined()
+    expect(alertaRepetir(hace(20), 'Jueves 24 dic', AHORA)).toBe('Ya planeaste esta combinación para el jueves 24 dic')
+    expect(alertaRepetir(undefined, 'Mañana', AHORA)).toBe('Ya planeaste esta combinación para mañana')
   })
 })
