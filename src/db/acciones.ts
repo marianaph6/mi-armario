@@ -208,8 +208,9 @@ export async function leerPlanes(): Promise<Plan[]> {
 /** Crea un plan o, con `id`, cambia uno que ya existe. */
 export async function guardarPlan(plan: Omit<Plan, 'id'> & { id?: number }) {
   await db.transaction('rw', db.meta, async () => {
+    // el id no se repite aunque se guarden dos planes en el mismo milisegundo
     const otros = (await leerPlanes()).filter((p) => p.id !== plan.id)
-    await db.meta.put({ clave: CLAVE_PLANES, valor: [...otros, { ...plan, id: plan.id ?? Date.now() }] satisfies Plan[] })
+    await db.meta.put({ clave: CLAVE_PLANES, valor: [...otros, { ...plan, id: plan.id ?? Math.max(Date.now(), ...otros.map((p) => p.id + 1)) }] satisfies Plan[] })
   })
 }
 
