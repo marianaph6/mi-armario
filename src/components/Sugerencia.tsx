@@ -18,6 +18,8 @@ interface Props {
   porId: Map<number, Prenda>
   outfits: Outfit[]
   usos: RegistroUso[]
+  /** prendas planeadas para los próximos días */
+  reservadas?: number[]
 }
 
 // en el tablero, las prendas que visten el cuerpo van grandes y los complementos, pequeños
@@ -26,9 +28,9 @@ const esPrincipal = (p: Prenda) => ['superior', 'enterizo', 'inferior', 'pijama'
 const nombreDe = (p: Prenda) => p.nombre || p.subtipo || categoriaDe(p.categoria).label
 
 /** Outfit sugerido para la ocasión. Se monta con `key={ocasion}` para empezar de cero al cambiar de ocasión. */
-export function Sugerencia({ ocasion, clima, con, porId, outfits, usos }: Props) {
+export function Sugerencia({ ocasion, clima, con, porId, outfits, usos, reservadas }: Props) {
   const generar = () => {
-    const entrada = { prendas: [...porId.values()], outfits, usos, ocasion, clima }
+    const entrada = { prendas: [...porId.values()], outfits, usos, ocasion, clima, reservadas }
     return con === undefined ? sugerir(entrada) : sugerirCon(con, entrada)
   }
   const [lista, setLista] = useState(generar)

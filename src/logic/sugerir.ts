@@ -22,6 +22,8 @@ export interface Entrada {
   /** generador aleatorio 0..1 (se puede fijar en pruebas) */
   azar?: () => number
   cuantas?: number
+  /** prendas guardadas en planes de los próximos días: se evitan para no gastarlas antes */
+  reservadas?: number[]
 }
 
 const DIA = 86_400_000
@@ -86,7 +88,7 @@ export function queFalta(prendas: PrendaLogica[], ocasion: Ocasion, clima?: Entr
   return (['superior', 'inferior'] as const).filter((c) => !hay(c))
 }
 
-export function sugerir({ prendas, outfits, usos, ocasion, clima, ahora = new Date(), azar = Math.random, cuantas = 10 }: Entrada): Sugerencia[] {
+export function sugerir({ prendas, outfits, usos, ocasion, clima, ahora = new Date(), azar = Math.random, cuantas = 10, reservadas = [] }: Entrada): Sugerencia[] {
   const hoy = new Date(ahora).setHours(0, 0, 0, 0)
   const diasSinUsar = (p: PrendaLogica) =>
     p.ultimoUso ? Math.min(DIAS_TOPE, Math.max(0, Math.floor((hoy - new Date(p.ultimoUso).setHours(0, 0, 0, 0)) / DIA))) : DIAS_TOPE
@@ -155,6 +157,7 @@ export function sugerir({ prendas, outfits, usos, ocasion, clima, ahora = new Da
     let puntaje = (combo.reduce((s, p) => s + diasSinUsar(p), 0) / n / DIAS_TOPE) * 3
     puntaje += combo.reduce((s, p) => s + 1 / (1 + p.usos), 0) / n
     puntaje -= combo.filter((p) => usadasHoy.has(p.id)).length * 2
+    puntaje -= combo.filter((p) => reservadas.includes(p.id)).length * 1.5
     puntaje += armonia(combo).puntos
     // estilo: lo deportivo no va con lo formal (leggings con tacones)
     const subtipos = combo.map((p) => p.subtipo ?? '')

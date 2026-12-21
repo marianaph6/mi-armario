@@ -97,12 +97,11 @@ export function RegistroPasado() {
   const guardados = outfits.filter((o) => o.ocasion === ocasion)
   const falta = planear && (!dia || dia < hoy) ? 'Elige hoy o un día que viene' : !planear && (!dia || dia > hoy) ? 'Elige un día que ya pasó' : !ocasion ? 'Elige la ocasión' : seleccion.length === 0 ? (planear ? 'Elige qué te vas a poner' : 'Elige qué te pusiste') : null
 
-  const alternar = (pid: number) => {
-    const nueva = seleccion.includes(pid) ? seleccion.filter((x) => x !== pid) : [...seleccion, pid]
-    setSeleccion(nueva)
-    // sigue contando como el outfit guardado solo si quedan exactamente sus prendas
-    if (outfitId !== undefined && !mismas(nueva, outfits.find((o) => o.id === outfitId)?.prendaIds ?? [])) setOutfitId(undefined)
-  }
+  // con la versión de función, dos toques seguidos no se pisan
+  const alternar = (pid: number) => setSeleccion((s) => (s.includes(pid) ? s.filter((x) => x !== pid) : [...s, pid]))
+  // sigue contando como el outfit guardado solo si quedan exactamente sus prendas
+  const elegido = outfits.find((o) => o.id === outfitId)
+  if (outfitId !== undefined && elegido && !mismas(seleccion, elegido.prendaIds)) setOutfitId(undefined)
 
   async function guardar() {
     if (falta || !ocasion) return
