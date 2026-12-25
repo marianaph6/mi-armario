@@ -7,7 +7,7 @@ import { FotoPrenda } from '../components/FotoPrenda'
 import { cambiarCategoria, cambiarEstado, cambiarOcasion, cambiarSubtipo } from '../db/acciones'
 import { contadorDias, haceCuanto } from '../lib/fechas'
 import { prendasDe, usePrendasPorId } from '../lib/usePrendas'
-import { db, type Categoria, type Ocasion, type Prenda } from '../db/schema'
+import { db, type Categoria, type Estado, type Ocasion, type Prenda } from '../db/schema'
 import { ORDENES, comparar, type Orden } from '../logic/orden'
 import { CATEGORIAS, COLORES, ESTADOS, OCASIONES, activa, categoriaDe, estadoDe } from '../logic/catalogo'
 
@@ -134,6 +134,7 @@ function UltimoOutfit({ prenda, onCerrar }: { prenda: Prenda; onCerrar: () => vo
 
 const OPC_OCASION = [{ id: 'todas' as const, label: 'Toda ocasión' }, ...OCASIONES]
 const OPC_CATEGORIA = [{ id: 'todas' as const, label: 'Todo' }, ...CATEGORIAS]
+const OPC_ESTADO = [{ id: 'todos' as const, label: 'Todo estado' }, ...ESTADOS]
 
 /** Resumen del estado del clóset; lleva a la pantalla donde se gestiona. */
 function ResumenEstado({ prendas }: { prendas: Prenda[] }) {
@@ -149,14 +150,14 @@ function ResumenEstado({ prendas }: { prendas: Prenda[] }) {
 }
 
 // mientras la app está abierta, recuerda los filtros y por dónde ibas: al volver de una prenda sigues donde estabas
-type Filtros = { cat: FiltroCat; ocasion: Ocasion | 'todas'; color: string }
-const SIN_FILTROS: Filtros = { cat: 'todas', ocasion: 'todas', color: 'todos' }
+type Filtros = { cat: FiltroCat; ocasion: Ocasion | 'todas'; color: string; estado: Estado | 'todos' }
+const SIN_FILTROS: Filtros = { cat: 'todas', ocasion: 'todas', color: 'todos', estado: 'todos' }
 const recordado = { filtros: SIN_FILTROS, scroll: 0 }
 
 export function Closet() {
   const prendas = useLiveQuery(() => db.prendas.orderBy('creada').reverse().toArray(), [])
   const [filtros, setFiltros] = useState(recordado.filtros)
-  const { cat, ocasion, color } = filtros
+  const { cat, ocasion, color, estado } = filtros
   const filtrar = (cambio: Partial<Filtros>) => {
     recordado.filtros = { ...filtros, ...cambio }
     setFiltros(recordado.filtros)
@@ -186,10 +187,16 @@ export function Closet() {
   const visibles = useMemo(
     () =>
       (prendas ?? [])
-        .filter((p) => (cat === 'todas' || p.categoria === cat) && (ocasion === 'todas' || p.ocasiones.includes(ocasion)) && (color === 'todos' || p.colores.includes(color)))
+        .filter(
+          (p) =>
+            (cat === 'todas' || p.categoria === cat) &&
+            (ocasion === 'todas' || p.ocasiones.includes(ocasion)) &&
+            (color === 'todos' || p.colores.includes(color)) &&
+            (estado === 'todos' || p.estado === estado),
+        )
         // lo que está de salida (donar o botar) va al final
         .sort((a, b) => Number(!activa(a)) - Number(!activa(b)) || comparar(orden)(a, b)),
-    [prendas, cat, ocasion, color, orden],
+    [prendas, cat, ocasion, color, estado, orden],
   )
 
   const cargado = prendas !== undefined
@@ -204,6 +211,8 @@ export function Closet() {
   // solo se muestran los filtros de tipos y colores que existen en el clóset
   const colores = [{ id: 'todos', label: 'Todo color' }, ...COLORES.filter((c) => c.id === color || prendas?.some((p) => p.colores.includes(c.id)))]
   const categorias = OPC_CATEGORIA.filter((c) => c.id === 'todas' || prendas?.some((p) => p.categoria === c.id))
+  // igual con los estados: solo los que tiene alguna prenda (para donar, botar, arreglar…)
+  const estados = OPC_ESTADO.filter((e) => e.id === 'todos' || e.id === estado || prendas?.some((p) => p.estado === e.id))
 
   return (
     <>
@@ -224,9 +233,10 @@ export function Closet() {
             <div className="mt-2">
               <Chips opciones={categorias} seleccion={[cat]} onToggle={(cat) => filtrar({ cat })} enFila tamano="sm" />
             </div>
-            <div className="flex justify-between">
+            <div className="flex flex-wrap justify-between gap-x-3">
               <Desplegable opciones={OPC_OCASION} valor={ocasion} onCambio={(ocasion) => filtrar({ ocasion })} etiqueta="Filtrar por ocasión" />
               <Desplegable opciones={colores} valor={color} onCambio={(color) => filtrar({ color })} etiqueta="Filtrar por color" />
+              <Desplegable opciones={estados} valor={estado} onCambio={(estado) => filtrar({ estado })} etiqueta="Filtrar por estado" />
               <Desplegable opciones={ORDENES} valor={orden} onCambio={ordenar} etiqueta="Ordenar prendas" />
             </div>
           </>
@@ -271,7 +281,7 @@ export function Closet() {
                         }
                       }}
                       aria-pressed={elegidas ? marcada : undefined}
-                      className={`relative block rounded-xl ${activa(p) || elegidas ? '' : 'opacity-50'} ${marcada ? 'ring-3 ring-acento ring-offset-2 ring-offset-fondo' : ''}`}
+                      className={`relative block rounded-xl ${activa(p) || elegidas || estado !== 'todos' ? '' : 'opacity-50'} ${marcada ? 'ring-3 ring-acento ring-offset-2 ring-offset-fondo' : ''}`}
                     >
                       <FotoPrenda
                         blob={p.miniatura}
