@@ -10,6 +10,7 @@ const GRUPOS = [
     items: [
       { to: '/mas/historial', emoji: '📅', titulo: 'Historial', texto: 'Lo que te pusiste cada día' },
       { to: '/mas/estadisticas', emoji: '📊', titulo: 'Estadísticas', texto: 'Qué usas y qué tienes olvidado' },
+      { to: '/mas/basicos', emoji: '🧩', titulo: 'Básicos que te faltan', texto: 'Lo que completaría tu clóset' },
       { to: '/mas/comprar', emoji: '🛍️', titulo: 'Antes de comprar', texto: '¿Ya tienes algo parecido?' },
     ],
   },
