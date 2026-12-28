@@ -103,6 +103,13 @@ describe('sugerir', () => {
     expect(r[0].prendaIds).toContain(neutro.id)
   })
 
+  it('no sugiere un outfit guardado a medias (sin prenda inferior)', () => {
+    const s = prenda('superior')
+    const cal = prenda('calzado')
+    const r = sugerir({ ...base, prendas: [s, cal], outfits: [outfit([s.id, cal.id], { favorito: true })] })
+    expect(r).toEqual([])
+  })
+
   it('reconoce un outfit guardado y le da ventaja si es favorito', () => {
     const [s1, s2, inf, cal] = [prenda('superior'), prenda('superior'), prenda('inferior'), prenda('calzado')]
     const fav = outfit([s2.id, inf.id, cal.id], { favorito: true })
@@ -235,6 +242,13 @@ describe('sugerirCon', () => {
     const r = sugerirCon(bolso.id, { ...base, prendas: [...gym(), bolso] })
     expect(r.every((s) => s.prendaIds.includes(bolso.id) && s.prendaIds.length >= 3)).toBe(true)
     expect(new Set(r.map((s) => [...s.prendaIds].sort().join())).size).toBe(r.length)
+  })
+
+  it('si en la ocasión no hay con qué completarla, busca en el resto del clóset', () => {
+    const blusa = prenda('superior', { ocasiones: ['oficina'] })
+    const jean = prenda('inferior', { ocasiones: ['casual'] })
+    const r = sugerirCon(blusa.id, { ...base, ocasion: 'oficina', prendas: [blusa, jean] })
+    expect(r[0].prendaIds.sort()).toEqual([blusa.id, jean.id].sort())
   })
 
   it('sin nada con qué combinarla, sale sola', () => {
