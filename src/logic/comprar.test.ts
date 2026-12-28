@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Categoria } from '../db/schema'
-import { combinables, parecidas } from './comprar'
+import { basicosQueFaltan, combinables, parecidas } from './comprar'
 import type { PrendaLogica } from './sugerir'
 
 let sig = 1
@@ -55,3 +55,27 @@ describe('antes de comprar', () => {
   })
 })
 
+
+describe('básicos que faltan', () => {
+  it('no recomienda lo que ya tienes y pone primero lo que más combina', () => {
+    const closet = [
+      prenda('superior', { subtipo: 'Camiseta', colores: ['blanco'], ocasiones: ['casual'] }),
+      prenda('superior', { subtipo: 'Blusa', colores: ['rojo'], ocasiones: ['casual'] }),
+      prenda('inferior', { subtipo: 'Jean', colores: ['denim'], ocasiones: ['casual'] }),
+    ]
+    const { faltan, tienes } = basicosQueFaltan(closet)
+    const ids = faltan.map((f) => f.basico.id)
+    expect(ids).not.toContain('camiseta-blanca')
+    expect(ids).not.toContain('jean')
+    expect(tienes).toBe(2)
+    // un inferior combina con las 2 blusas; una camiseta solo con el jean
+    expect(ids.indexOf('pantalon-negro')).toBeLessThan(ids.indexOf('camiseta-negra'))
+    // sin ropa de gym no recomienda lo del gym
+    expect(ids).not.toContain('leggings')
+  })
+
+  it('lo que vas a donar no cuenta como que ya lo tienes', () => {
+    const { faltan } = basicosQueFaltan([prenda('calzado', { subtipo: 'Tenis', colores: ['blanco'], estado: 'donar' })])
+    expect(faltan.map((f) => f.basico.id)).toContain('tenis-blancos')
+  })
+})

@@ -2,6 +2,7 @@ import { useLayoutEffect } from 'react'
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import { BottomNav } from './components/BottomNav'
 import { AntesDeComprar } from './pages/AntesDeComprar'
+import { Basicos } from './pages/Basicos'
 import { Ayuda } from './pages/Ayuda'
 import { Closet } from './pages/Closet'
 import { Cuenta } from './pages/Cuenta'
@@ -42,6 +43,7 @@ export default function App() {
         <Route path="/outfits" element={<Outfits />} />
         <Route path="/mas" element={<Mas />} />
         <Route path="/mas/comprar" element={<AntesDeComprar />} />
+        <Route path="/mas/basicos" element={<Basicos />} />
         <Route path="/mas/ayuda" element={<Ayuda />} />
         <Route path="/mas/estadisticas" element={<Stats />} />
         <Route path="/mas/historial" element={<Historial />} />

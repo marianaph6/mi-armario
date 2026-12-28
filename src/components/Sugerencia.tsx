@@ -128,6 +128,11 @@ export function Sugerencia({ ocasion, clima, con, porId, outfits, usos, reservad
             Agregar prenda
           </Link>
         )}
+        {faltan.length > 0 && !lista.length && (
+          <Link to="/mas/basicos" className="mt-3 block py-2 text-sm font-medium text-acento">
+            🧩 Ver básicos que te faltan
+          </Link>
+        )}
         {hoja}
       </div>
     )
