@@ -193,7 +193,7 @@ export function RegistroPasado() {
         ) : (
           <>
             <p className="text-sm text-suave">{seleccion.length === 0 ? (planear ? 'Toca las prendas que te vas a poner:' : 'Toca las prendas que usaste:') : `${seleccion.length} prendas elegidas`}</p>
-            <div className="space-y-2.5">
+            <div className="space-y-3">
               <Chips opciones={categorias} seleccion={[cat]} onToggle={setCat} enFila tamano="sm" />
               {colores.length > 1 && <Colores ids={colores} seleccion={color ? [color] : []} onToggle={(c) => setColor(color === c ? undefined : c)} />}
             </div>
