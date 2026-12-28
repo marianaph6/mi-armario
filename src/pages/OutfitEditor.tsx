@@ -7,6 +7,7 @@ import { SelectorPrendas } from '../components/SelectorPrendas'
 import { db, type Ocasion } from '../db/schema'
 import { prendasDe } from '../lib/usePrendas'
 import { OCASIONES, categoriaDe, ocasionDe } from '../logic/catalogo'
+import { completo } from '../logic/sugerir'
 
 const esOcasion = (x: string | null): x is Ocasion => OCASIONES.some((o) => o.id === x)
 
@@ -53,6 +54,10 @@ export function OutfitEditor() {
   const ocultas = prendas.length - candidatas.length
 
   const falta = !ocasion ? 'Elige para qué ocasión es' : elegidas.length < 2 ? 'Elige al menos dos prendas' : null
+  // se puede guardar igual, pero avisa por qué no saldrá en las sugerencias
+  const tiene = (c: string) => elegidas.some((p) => p.categoria === c)
+  const incompleto =
+    !falta && !completo(elegidas) ? `Le falta ${tiene('superior') ? 'una prenda inferior' : tiene('inferior') ? 'una prenda superior' : 'la ropa principal'}: así no saldrá en las sugerencias de Hoy` : null
 
   async function guardar() {
     if (!ocasion || falta) return
@@ -144,7 +149,7 @@ export function OutfitEditor() {
 
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-linea bg-fondo/95 px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] backdrop-blur">
         <div className="mx-auto max-w-lg">
-          {(error || falta) && <p className={`mb-2 text-center text-sm ${error ? 'text-red-700' : 'text-suave'}`}>{error ?? falta}</p>}
+          {(error || falta || incompleto) && <p className={`mb-2 text-center text-sm ${error ? 'text-red-700' : incompleto && !falta ? 'font-medium text-acento-osc' : 'text-suave'}`}>{error ?? falta ?? incompleto}</p>}
           <button
             type="button"
             disabled={!!falta}

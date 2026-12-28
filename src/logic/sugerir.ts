@@ -74,6 +74,12 @@ export function armonia(combo: { colores: string[] }[]): { puntos: number; idea?
   return r
 }
 
+/** Un outfit viste el cuerpo entero: enterizo, vestido de baño, pijama o una prenda superior con una inferior. */
+export const completo = (combo: PrendaLogica[]) => {
+  const hay = (c: Categoria) => combo.some((p) => p.categoria === c)
+  return hay('enterizo') || hay('pijama') || combo.some((p) => p.categoria === 'bano' && !CUBRE_BANO.has(p.subtipo ?? '')) || (hay('superior') && hay('inferior'))
+}
+
 export const clave = (ids: number[]) => [...ids].sort((a, b) => a - b).join('-')
 
 // con calor no salen prendas marcadas para frío, y al revés
@@ -129,6 +135,8 @@ export function sugerir({ prendas, outfits, usos, ocasion, clima, ahora = new Da
     if (o.ocasion !== ocasion) continue
     const piezas = o.prendaIds.map((id) => porId.get(id))
     if (piezas.length === 0 || piezas.some((p) => !p || p.estado !== 'limpia')) continue
+    // un outfit guardado a medias (solo la blusa y los zapatos) no se sugiere como si estuviera completo
+    if (!completo(piezas as PrendaLogica[])) continue
     const k = clave(o.prendaIds)
     guardados.set(k, o)
     if (!combos.has(k)) combos.set(k, piezas as PrendaLogica[])
@@ -241,10 +249,15 @@ export function sugerirCon(id: number, entrada: Entrada): Sugerencia[] {
     p.id === id ? [{ ...p, estado: 'limpia', ocasiones: [entrada.ocasion], clima: 'todo' }] : sobra(p.categoria) ? [] : [p],
   )
   const unicas = new Map<string, Sugerencia>()
-  for (const s of sugerir({ ...entrada, prendas })) {
-    const con = s.prendaIds.includes(id) ? s : { prendaIds: [...s.prendaIds, id], puntaje: s.puntaje }
-    if (!unicas.has(clave(con.prendaIds))) unicas.set(clave(con.prendaIds), con)
+  const juntar = (ps: PrendaLogica[]) => {
+    for (const s of sugerir({ ...entrada, prendas: ps })) {
+      const con = s.prendaIds.includes(id) ? s : { prendaIds: [...s.prendaIds, id], puntaje: s.puntaje }
+      if (!unicas.has(clave(con.prendaIds))) unicas.set(clave(con.prendaIds), con)
+    }
   }
+  juntar(prendas)
+  // si en esa ocasión no hay con qué completarla (una blusa sin pantalón de oficina), se busca en todo el clóset
+  if (!unicas.size) juntar(prendas.map((p) => ({ ...p, ocasiones: [...p.ocasiones, entrada.ocasion] })))
   // sin nada con qué combinarla sale sola, para completarla a mano
   return unicas.size ? [...unicas.values()] : [{ prendaIds: [id], puntaje: 0 }]
 }
