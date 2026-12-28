@@ -44,7 +44,7 @@ function EditarVarias({ elegidas, todas, onTodas, onTipoCambiado }: { elegidas: 
 
   return (
     <div className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+4.25rem)] z-10 px-3">
-      <div className="mx-auto max-w-lg space-y-2.5 rounded-2xl bg-papel p-3 shadow-lg">
+      <div className="mx-auto max-w-lg space-y-2.5 overflow-hidden rounded-2xl bg-papel px-4 py-3 shadow-lg">
         <p className="flex items-center justify-between text-sm">
           <span className="font-semibold">{n === 0 ? 'Toca las prendas' : `${n} ${n === 1 ? 'elegida' : 'elegidas'}`}</span>
           <button type="button" onClick={onTodas} className="-my-2 py-2 font-semibold text-acento">
@@ -167,7 +167,9 @@ export function Closet() {
   }
   const [orden, setOrden] = useState<Orden>(() => {
     try {
-      return (localStorage.getItem('orden-closet') as Orden) || 'nuevas'
+      // un orden guardado por una versión vieja de la app que ya no existe vuelve al de siempre
+      const v = localStorage.getItem('orden-closet')
+      return ORDENES.some((o) => o.id === v) ? (v as Orden) : 'nuevas'
     } catch {
       return 'nuevas'
     }
