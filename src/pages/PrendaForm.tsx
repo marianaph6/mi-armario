@@ -175,8 +175,8 @@ export function PrendaForm() {
         </button>
         <h1 className="font-serif text-xl">{editId !== undefined ? 'Editar prenda' : 'Nueva prenda'}</h1>
         {editId !== undefined ? (
-          <button type="button" onClick={eliminar} className="-mr-2 px-2 py-2 text-red-700">
-            Eliminar
+          <button type="button" onClick={eliminar} aria-label="Eliminar prenda" className="-mr-2 w-16 py-2 text-right text-xl">
+            🗑️
           </button>
         ) : (
           <span className="w-16" />

@@ -82,8 +82,8 @@ export function OutfitEditor() {
         </button>
         <h1 className="font-serif text-xl">{editId !== undefined ? 'Editar outfit' : 'Nuevo outfit'}</h1>
         {editId !== undefined ? (
-          <button type="button" onClick={eliminar} className="-mr-2 px-2 py-2 text-red-700">
-            Eliminar
+          <button type="button" onClick={eliminar} aria-label="Eliminar outfit" className="-mr-2 w-16 py-2 text-right text-xl">
+            🗑️
           </button>
         ) : (
           <span className="w-16" />
