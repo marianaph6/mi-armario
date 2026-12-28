@@ -1,3 +1,4 @@
+import { motivoError } from './errores'
 import { useSyncExternalStore } from 'react'
 import { alCambiarLocal } from '../db/schema'
 import { supabase } from '../lib/supabase'
@@ -41,6 +42,9 @@ export function programarSync(ms = 2000) {
   reloj = setTimeout(correr, ms)
 }
 
+// si ya se intentó renovar la sesión sin éxito, no se repite en cada vuelta
+let renovada = false
+
 async function correr() {
   if (!supabase) return
   if (corriendo) {
@@ -56,9 +60,20 @@ async function correr() {
     fijar({ fase: 'sincronizando', error: undefined })
     await sincronizarCon(nubeSupabase(supabase, usuario.id), usuario.id)
     fijar({ fase: 'al-dia', ultima: new Date() })
+    renovada = false
   } catch (e) {
     console.warn('[sync]', e)
-    fijar({ fase: 'error', error: 'No se pudo sincronizar. Se vuelve a intentar en un minuto.' })
+    const { texto, sesion } = motivoError(e)
+    // con la sesión vencida se intenta renovarla una vez antes de pedir que vuelva a entrar
+    if (sesion && !renovada) {
+      renovada = true
+      const { error } = await supabase.auth.refreshSession()
+      if (!error) {
+        otraVez = true
+        return
+      }
+    }
+    fijar({ fase: 'error', error: texto })
     programarSync(60_000)
   } finally {
     corriendo = false

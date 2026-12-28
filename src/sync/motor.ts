@@ -107,9 +107,10 @@ export async function sincronizarCon(nube: Nube, usuario: string, lote = 500) {
   // 1. Eliminaciones
   const borrados = await db.borrados.toArray()
   for (const t of TABLAS) {
+    // de a 100: los uid van en la dirección de la petición, y con muchos el servidor la rechaza por larga
     for (const uids of trozos(
       borrados.filter((b) => b.tabla === t).map((b) => b.uid),
-      lote,
+      Math.min(lote, 100),
     ))
       await nube.marcarBorrados(t, uids)
   }
@@ -148,6 +149,14 @@ export async function sincronizarCon(nube: Nube, usuario: string, lote = 500) {
   //    dispositivo no puede volver a apuntar a una foto que ya se borró.
   const sinSubir = await db.prendas.filter((p) => !!p.foto && !!p.miniatura && !p.fotoRuta).toArray()
   await enParalelo(sinSubir, 3, async (p) => {
+    try {
+      await subirFotos(p)
+    } catch (e) {
+      // una foto que no se puede leer o subir no frena el resto: se reintenta en la próxima vuelta
+      console.warn('[sync] no se pudo subir la foto de', p.uid, e)
+    }
+  })
+  async function subirFotos(p: Prenda) {
     const carpeta = carpetaDe(usuario, p.uid!)
     const nombre = nuevoUid().slice(0, 8) // nombre nuevo en cada cambio: ningún caché muestra la foto vieja
     const fotoRuta = `${carpeta}/${nombre}.jpg`
@@ -165,7 +174,7 @@ export async function sincronizarCon(nube: Nube, usuario: string, lote = 500) {
           if (!x.fotoRuta && x.foto?.size === p.foto!.size && x.miniatura?.size === p.miniatura!.size) Object.assign(x, { fotoRuta, miniRuta })
         }),
     )
-  })
+  }
 
   // 4. Cambios de la nube
   for (const t of TABLAS) {

@@ -34,7 +34,7 @@ export function AvisoUso({ prendas, porId, planes }: { prendas: Prenda[]; porId:
       {alerta ? (
         <p className="rounded-xl bg-acento-claro px-3 py-2 font-semibold text-acento-osc">Ojo: {alerta}</p>
       ) : (
-        aplica && <p>{combinacion ? `Te pusiste esta combinación ${haceCuanto(combinacion)} (${corta(combinacion)})` : 'Nunca te has puesto esta combinación'}</p>
+        aplica && combinacion && <p>Te pusiste esta combinación {haceCuanto(combinacion)} ({corta(combinacion)})</p>
       )}
       {recientes.length > 0 && <p>Usadas hace poco: {recientes.map((p) => `${nombre(p)} ${haceCuanto(p.ultimoUso)}`).join(', ')}</p>}
       {noDisponibles.length > 0 && (

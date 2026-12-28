@@ -191,10 +191,7 @@ function EstadoNube() {
             : 'Revisando la nube…'
   return (
     <div className="space-y-2 rounded-xl bg-acento-claro p-3 text-sm">
-      <p className="flex items-center gap-2">
-        <span aria-hidden>{sync.fase === 'error' ? '⚠️' : sync.fase === 'sincronizando' || pendientes > 0 ? '🔄' : '☁️'}</span>
-        <span>{texto}</span>
-      </p>
+      <p className={sync.fase === 'error' ? 'font-semibold text-acento-osc' : ''}>{texto}</p>
       <p className="text-suave">Tus prendas con sus fotos, outfits, historial y lista de deseos se sincronizan solos.</p>
       <button type="button" disabled={sync.fase === 'sincronizando'} onClick={() => programarSync(0)} className="font-semibold text-acento disabled:opacity-40">
         Sincronizar ahora

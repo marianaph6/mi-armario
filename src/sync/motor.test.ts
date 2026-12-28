@@ -200,6 +200,34 @@ describe('sincronizarCon', () => {
       expect(p.cambio).toBe(0)
     })
 
+    it('si una foto no se puede subir, el resto se sincroniza igual y la foto se reintenta', async () => {
+      const mala = await db.prendas.add({ ...prenda('Mala'), ...fotos('mala') })
+      const buena = await db.prendas.add({ ...prenda('Buena'), ...fotos('buena') })
+      const subirFoto = nube.subirFoto.bind(nube)
+      nube.subirFoto = async (ruta, foto) => {
+        if ((await foto.text()).startsWith('mala')) throw new Error('WebKitBlobResource error 1')
+        return subirFoto(ruta, foto)
+      }
+      await sincronizarCon(nube, 'u1')
+      expect((await db.prendas.get(buena))!.fotoRuta).toBeTruthy()
+      expect((await db.prendas.get(mala))!.fotoRuta).toBeUndefined()
+      nube.subirFoto = subirFoto
+      await sincronizarCon(nube, 'u1')
+      expect((await db.prendas.get(mala))!.fotoRuta).toBeTruthy()
+    })
+
+    it('muchas eliminaciones de una vez se avisan por partes', async () => {
+      const ids = await db.prendas.bulkAdd(Array.from({ length: 230 }, (_, i) => prenda(`P${i}`)), { allKeys: true })
+      await sincronizarCon(nube, 'u1')
+      const tandas: number[] = []
+      const marcar = nube.marcarBorrados.bind(nube)
+      nube.marcarBorrados = async (t, uids) => (tandas.push(uids.length), marcar(t, uids))
+      await db.prendas.bulkDelete(ids)
+      await sincronizarCon(nube, 'u1')
+      expect(tandas).toEqual([100, 100, 30])
+      expect([...nube.tabla('prendas').values()].every((f) => f.borrado)).toBe(true)
+    })
+
     it('en otro dispositivo baja las fotos', async () => {
       await db.prendas.add({ ...prenda('Top'), ...fotos('top') })
       await sincronizarCon(nube, 'u1')
