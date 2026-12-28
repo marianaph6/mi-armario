@@ -71,8 +71,8 @@ body {
   position: sticky;
   top: 0;
   z-index: 20;
-  margin: 0 -1rem 0.75rem;
-  padding: calc(env(safe-area-inset-top) + 0.75rem) 1rem 0.5rem;
+  margin: 0 -1rem 1.25rem;
+  padding: calc(env(safe-area-inset-top) + 0.75rem) 1rem 0.75rem;
   background: color-mix(in srgb, var(--color-fondo) 94%, transparent);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);

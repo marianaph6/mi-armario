@@ -186,7 +186,7 @@ export function Sugerencia({ ocasion, clima, con, porId, outfits, usos, reservad
       {idea && <p className="mt-3 text-center font-serif text-[17px] text-suave italic">{idea}</p>}
       {!registrado && <AvisoUso prendas={actuales} porId={porId} />}
 
-      <div className="mt-4 flex gap-2">
+      <div className="mt-5 flex gap-3">
         <button type="button" onClick={otra} className="flex-1 rounded-full bg-linea/70 py-3.5 text-sm font-semibold active:bg-linea">
           🔄 {registrado ? 'Sugerir otro' : 'Otra opción'}
         </button>
@@ -200,7 +200,7 @@ export function Sugerencia({ ocasion, clima, con, porId, outfits, usos, reservad
         </button>
       </div>
 
-      <div className="mt-2 flex justify-center gap-6 text-sm font-medium text-acento">
+      <div className="mt-3 flex flex-wrap justify-center gap-x-8 gap-y-1 text-sm font-medium text-acento">
         {!registrado && (
           <button type="button" onClick={() => setEligiendo('todas')} className="py-2">
             ✏️ Elegir prendas

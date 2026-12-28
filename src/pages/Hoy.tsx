@@ -162,7 +162,7 @@ export function Hoy() {
         ))}
 
       {sinRespaldo > DIAS_AVISO && !enNube && (
-        <Link to="/mas" className="mb-4 flex justify-between text-sm text-acento">
+        <Link to="/mas" className="mb-5 flex justify-between gap-3 text-sm text-acento">
           <span>💾 Llevas {sinRespaldo} días sin copia de seguridad</span>
           <span aria-hidden>›</span>
         </Link>
@@ -182,7 +182,7 @@ export function Hoy() {
       )}
 
       {ocasion && porId && todos && outfits && usosRecientes && planes && (
-        <section className="mt-4">
+        <section className="mt-6">
           {con && (
             <p className="mb-3 flex items-center justify-between gap-3 text-sm text-suave">
               <span className="truncate">

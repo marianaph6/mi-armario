@@ -44,7 +44,7 @@ function EditarVarias({ elegidas, todas, onTodas, onTipoCambiado }: { elegidas: 
 
   return (
     <div className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+4.25rem)] z-10 px-3">
-      <div className="mx-auto max-w-lg space-y-2.5 overflow-hidden rounded-2xl bg-papel px-4 py-3 shadow-lg">
+      <div className="mx-auto max-w-lg space-y-3 overflow-hidden rounded-2xl bg-papel px-4 py-3.5 shadow-lg">
         <p className="flex items-center justify-between text-sm">
           <span className="font-semibold">{n === 0 ? 'Toca las prendas' : `${n} ${n === 1 ? 'elegida' : 'elegidas'}`}</span>
           <button type="button" onClick={onTodas} className="-my-2 py-2 font-semibold text-acento">
@@ -253,10 +253,10 @@ export function Closet() {
         )}
         {total > 0 && (
           <>
-            <div className="mt-2">
+            <div className="mt-3">
               <Chips opciones={categorias} seleccion={[cat]} onToggle={(cat) => filtrar({ cat })} enFila tamano="sm" />
             </div>
-            <div className="flex flex-wrap justify-between gap-x-3">
+            <div className="mt-2 flex flex-wrap justify-between gap-x-5 gap-y-1">
               <Desplegable opciones={OPC_OCASION} valor={ocasion} onCambio={(ocasion) => filtrar({ ocasion })} etiqueta="Filtrar por ocasión" />
               <Desplegable opciones={colores} valor={color} onCambio={(color) => filtrar({ color })} etiqueta="Filtrar por color" />
               <Desplegable opciones={estados} valor={estado} onCambio={(estado) => filtrar({ estado })} etiqueta="Filtrar por estado" />

@@ -31,7 +31,7 @@ export function Outfits() {
           )}
         </div>
         {listo && outfits.length > 0 && (
-          <div className="mt-2">
+          <div className="mt-3">
             <Chips
               opciones={OPCIONES}
               seleccion={[filtro]}
