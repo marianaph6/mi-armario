@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react'
 interface Opcion<T extends string> {
   id: T
   label: string
+  emoji?: string
 }
 
 interface Props<T extends string> {
@@ -35,6 +36,7 @@ export function Chips<T extends string>({ opciones, seleccion, onToggle, enFila,
               tamano === 'sm' ? 'px-3 py-1.5 text-sm' : 'px-4 py-2 text-[15px]'
             } ${activo ? 'bg-tinta text-papel' : enFila ? 'text-suave active:bg-linea' : 'bg-linea/60 text-tinta active:bg-linea'}`}
           >
+            {o.emoji && <span aria-hidden className="mr-1.5">{o.emoji}</span>}
             {o.label}
           </button>
         )

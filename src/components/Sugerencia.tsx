@@ -183,7 +183,7 @@ export function Sugerencia({ ocasion, clima, con, porId, outfits, usos, reservad
 
       <div className="mt-4 flex gap-2">
         <button type="button" onClick={otra} className="flex-1 rounded-full bg-linea/70 py-3.5 text-sm font-semibold active:bg-linea">
-          {registrado ? 'Sugerir otro' : 'Otra opción'}
+          🔄 {registrado ? 'Sugerir otro' : 'Otra opción'}
         </button>
         <button
           type="button"
@@ -191,22 +191,22 @@ export function Sugerencia({ ocasion, clima, con, porId, outfits, usos, reservad
           disabled={registrado}
           className="flex-[1.4] rounded-full bg-acento py-3.5 text-sm font-semibold text-sobre-acento active:bg-acento-osc disabled:bg-linea disabled:text-suave"
         >
-          {registrado ? 'Registrado ✓' : 'Me lo pongo'}
+          {registrado ? 'Registrado ✓' : '👗 Me lo pongo'}
         </button>
       </div>
 
       <div className="mt-2 flex justify-center gap-6 text-sm font-medium text-acento">
         {!registrado && (
           <button type="button" onClick={() => setEligiendo('todas')} className="py-2">
-            Elegir prendas
+            ✏️ Elegir prendas
           </button>
         )}
         {guardado ? (
-          <span className="py-2 text-suave">Guardado</span>
+          <span className="py-2 text-suave">⭐ Guardado</span>
         ) : (
           actuales.length >= 2 && (
             <button type="button" onClick={guardar} className="py-2">
-              Guardar outfit
+              ⭐ Guardar outfit
             </button>
           )
         )}

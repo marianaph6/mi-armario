@@ -10,6 +10,7 @@ import { Sugerencia } from '../components/Sugerencia'
 import { deshacerUso, leerPlanes, registrarUso, usarPlan } from '../db/acciones'
 import { db, type Ocasion, type Outfit } from '../db/schema'
 import { DIAS_AVISO, diasSinRespaldo } from '../logic/backup'
+import { useEstadoSync } from '../sync/sincronizacion'
 import { haceCuanto, hora, inicioDeHoy, nombreDia } from '../lib/fechas'
 import { prendasDe, usePrendasPorId } from '../lib/usePrendas'
 import { ESTADOS, OCASIONES, categoriaDe, ocasionDe } from '../logic/catalogo'
@@ -71,6 +72,9 @@ export function Hoy() {
   const proximos = planes?.filter((p) => p.dia > hoyISO())
   const reservadas = proximos?.flatMap((p) => p.prendaIds)
   const sinRespaldo = useLiveQuery(diasSinRespaldo, []) ?? 0
+  // con la sesión abierta y la nube al día, tu ropa ya está guardada: no hace falta la copia manual
+  const fase = useEstadoSync().fase
+  const enNube = fase === 'al-dia' || fase === 'sincronizando'
   const [recien, setRecien] = useState<number>()
   const [sinRegistro, setSinRegistro] = useState(leerSinRegistro)
   // desde las 6 p. m. (o al abrir con el atajo del recordatorio) pregunta qué te pusiste si no hay nada registrado
@@ -157,9 +161,9 @@ export function Hoy() {
           </section>
         ))}
 
-      {sinRespaldo > DIAS_AVISO && (
+      {sinRespaldo > DIAS_AVISO && !enNube && (
         <Link to="/mas" className="mb-4 flex justify-between text-sm text-acento">
-          <span>Llevas {sinRespaldo} días sin copia de seguridad</span>
+          <span>💾 Llevas {sinRespaldo} días sin copia de seguridad</span>
           <span aria-hidden>›</span>
         </Link>
       )}

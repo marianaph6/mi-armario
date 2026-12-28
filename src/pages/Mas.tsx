@@ -7,16 +7,16 @@ const GRUPOS = [
   {
     titulo: 'Tu ropa',
     items: [
-      { to: '/mas/historial', titulo: 'Historial', texto: 'Lo que te pusiste cada día' },
-      { to: '/mas/estadisticas', titulo: 'Estadísticas', texto: 'Qué usas y qué tienes olvidado' },
-      { to: '/mas/comprar', titulo: 'Antes de comprar', texto: '¿Ya tienes algo parecido?' },
+      { to: '/mas/historial', emoji: '📅', titulo: 'Historial', texto: 'Lo que te pusiste cada día' },
+      { to: '/mas/estadisticas', emoji: '📊', titulo: 'Estadísticas', texto: 'Qué usas y qué tienes olvidado' },
+      { to: '/mas/comprar', emoji: '🛍️', titulo: 'Antes de comprar', texto: '¿Ya tienes algo parecido?' },
     ],
   },
   {
     titulo: 'Tu app',
     items: [
-      { to: '/mas/cuenta', titulo: 'Tu cuenta', texto: 'Tu clóset en la nube y en otros equipos' },
-      { to: '/mas/ayuda', titulo: 'Instalar y widget', texto: 'Ícono en el inicio y atajo de un toque' },
+      { to: '/mas/cuenta', emoji: '☁️', titulo: 'Tu cuenta', texto: 'Tu clóset en la nube y en otros equipos' },
+      { to: '/mas/ayuda', emoji: '📲', titulo: 'Instalar y widget', texto: 'Ícono en el inicio y atajo de un toque' },
     ],
   },
 ]
@@ -50,6 +50,9 @@ export function Mas() {
           <nav className="divide-y divide-linea overflow-hidden rounded-2xl bg-papel">
             {g.items.map((x) => (
               <Link key={x.to} to={x.to} className="flex items-center gap-3 px-3.5 py-3 active:bg-linea">
+                <span aria-hidden className="text-xl">
+                  {x.emoji}
+                </span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-medium">{x.titulo}</span>
                   <span className="block truncate text-sm text-suave">{x.texto}</span>
