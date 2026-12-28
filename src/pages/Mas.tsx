@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Respaldo } from '../components/Respaldo'
 import { aplicarTema, leerTema, type Tema } from '../lib/tema'
+import { useEstadoSync, type Fase } from '../sync/sincronizacion'
 
 const GRUPOS = [
   {
@@ -21,6 +22,9 @@ const GRUPOS = [
   },
 ]
 
+// en el menú se ve de un vistazo si la nube está al día
+const ESTADO_NUBE: Partial<Record<Fase, string>> = { 'al-dia': '✅ Todo guardado en la nube', sincronizando: '🔄 Sincronizando…', error: '⚠️ No se pudo sincronizar: toca para ver' }
+
 const TEMAS: { id: Tema; label: string }[] = [
   { id: 'auto', label: 'Automático' },
   { id: 'claro', label: 'Claro' },
@@ -28,6 +32,7 @@ const TEMAS: { id: Tema; label: string }[] = [
 ]
 
 export function Mas() {
+  const sync = useEstadoSync()
   const [tema, setTema] = useState(leerTema)
   const [protegido, setProtegido] = useState<boolean>()
   const [usoMb, setUsoMb] = useState<number>()
@@ -55,7 +60,9 @@ export function Mas() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-medium">{x.titulo}</span>
-                  <span className="block truncate text-sm text-suave">{x.texto}</span>
+                  <span className={`block truncate text-sm ${x.to === '/mas/cuenta' && sync.fase === 'error' ? 'font-semibold text-acento-osc' : 'text-suave'}`}>
+                    {(x.to === '/mas/cuenta' && ESTADO_NUBE[sync.fase]) || x.texto}
+                  </span>
                 </span>
                 <span className="text-xl text-suave" aria-hidden>
                   ›

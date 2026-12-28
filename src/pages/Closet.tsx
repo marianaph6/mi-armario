@@ -153,6 +153,8 @@ function ResumenEstado({ prendas }: { prendas: Prenda[] }) {
 type Filtros = { cat: FiltroCat; ocasion: Ocasion | 'todas'; color: string; estado: Estado | 'todos' }
 const SIN_FILTROS: Filtros = { cat: 'todas', ocasion: 'todas', color: 'todos', estado: 'todos' }
 const recordado = { filtros: SIN_FILTROS, scroll: 0 }
+/** Para buscar sin importar tildes ni mayúsculas. */
+const sinTildes = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
 export function Closet() {
   const prendas = useLiveQuery(() => db.prendas.orderBy('creada').reverse().toArray(), [])
@@ -181,6 +183,8 @@ export function Closet() {
   }
   // null = modo normal; un arreglo = eligiendo prendas para cambiarlas en grupo
   const [elegidas, setElegidas] = useState<number[] | null>(null)
+  const [busqueda, setBusqueda] = useState<string | null>(null)
+  const buscado = sinTildes(busqueda?.trim() ?? '')
   const [verUso, setVerUso] = useState<Prenda>()
   const alternar = (id: number) => setElegidas((s) => (s!.includes(id) ? s!.filter((x) => x !== id) : [...s!, id]))
 
@@ -192,11 +196,12 @@ export function Closet() {
             (cat === 'todas' || p.categoria === cat) &&
             (ocasion === 'todas' || p.ocasiones.includes(ocasion)) &&
             (color === 'todos' || p.colores.includes(color)) &&
-            (estado === 'todos' || p.estado === estado),
+            (estado === 'todos' || p.estado === estado) &&
+            (!buscado || sinTildes([p.nombre, p.subtipo, p.notas, categoriaDe(p.categoria).label].join(' ')).includes(buscado)),
         )
         // lo que está de salida (donar o botar) va al final
         .sort((a, b) => Number(!activa(a)) - Number(!activa(b)) || comparar(orden)(a, b)),
-    [prendas, cat, ocasion, color, estado, orden],
+    [prendas, cat, ocasion, color, estado, orden, buscado],
   )
 
   const cargado = prendas !== undefined
@@ -222,12 +227,28 @@ export function Closet() {
           {total > 0 && (
             <p className="flex items-center gap-3 pb-1 text-sm text-suave">
               {elegidas === null && (visibles.length === total ? `${total} ${total === 1 ? 'prenda' : 'prendas'}` : `${visibles.length} de ${total}`)}
+              {elegidas === null && (
+                <button type="button" onClick={() => setBusqueda(busqueda === null ? '' : null)} aria-label={busqueda === null ? 'Buscar prenda' : 'Cerrar búsqueda'} aria-pressed={busqueda !== null} className="-my-2 py-2 text-lg">
+                  🔎
+                </button>
+              )}
               <button type="button" onClick={() => setElegidas(elegidas ? null : [])} className="-my-2 py-2 font-semibold text-acento">
                 {elegidas ? 'Listo' : 'Seleccionar'}
               </button>
             </p>
           )}
         </div>
+        {busqueda !== null && (
+          <input
+            type="search"
+            autoFocus
+            value={busqueda}
+            onChange={(e) => setBusqueda(e.target.value)}
+            placeholder="Buscar por nombre, tipo o nota"
+            aria-label="Buscar prenda"
+            className="mt-2 w-full rounded-xl bg-linea/60 px-3.5 py-2.5 text-[16px] outline-none placeholder:text-suave"
+          />
+        )}
         {total > 0 && (
           <>
             <div className="mt-2">
@@ -260,7 +281,14 @@ export function Closet() {
           {prendas && visibles.length === 0 ? (
             <div className="mt-16 text-center">
               <p className="text-suave">No hay prendas con esos filtros.</p>
-              <button type="button" onClick={() => filtrar(SIN_FILTROS)} className="mt-1 py-2 text-sm font-semibold text-acento">
+              <button
+                type="button"
+                onClick={() => {
+                  filtrar(SIN_FILTROS)
+                  setBusqueda(null)
+                }}
+                className="mt-1 py-2 text-sm font-semibold text-acento"
+              >
                 Quitar filtros
               </button>
             </div>
