@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { registrarUso } from '../db/acciones'
 import { db, type Categoria, type Ocasion, type Outfit, type Prenda, type RegistroUso } from '../db/schema'
@@ -54,12 +54,22 @@ export function Sugerencia({ ocasion, clima, con, porId, outfits, usos, reservad
   // al terminar la lista (o después de registrar) se calcula de nuevo con los datos al día
   const otra = () => (registrado || indice + 1 >= lista.length ? mostrar(generar(), 0) : mostrar(lista, indice + 1))
 
+  // se bloquea al instante (no al volver a dibujar): un doble toque no registra ni guarda dos veces
+  const ocupado = useRef(false)
   async function meLoPongo() {
-    await registrarUso({ ocasion, prendaIds: piezas, outfitId: guardado?.id })
+    if (registrado || ocupado.current) return
+    ocupado.current = true
     setRegistrado(true)
+    await registrarUso({ ocasion, prendaIds: piezas, outfitId: guardado?.id })
+      .catch(() => setRegistrado(false))
+      .finally(() => (ocupado.current = false))
   }
 
-  const guardar = () => db.outfits.add({ ocasion, prendaIds: piezas, favorito: false, usos: 0, creado: new Date() })
+  const guardar = () => {
+    if (ocupado.current) return
+    ocupado.current = true
+    db.outfits.add({ ocasion, prendaIds: piezas, favorito: false, usos: 0, creado: new Date() }).finally(() => (ocupado.current = false))
+  }
 
   const alternar = (id: number) => setPiezas((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]))
   // primero lo disponible, luego lo marcado para esta ocasión y lo que lleva más tiempo sin usarse

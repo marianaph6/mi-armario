@@ -18,6 +18,8 @@ export async function registrarUso({ ocasion, prendaIds, outfitId, fecha }: { oc
   const esPasado = cuando < inicioDeHoy()
   await db.transaction('rw', db.prendas, db.outfits, db.usos, async () => {
     const prendas = (await db.prendas.bulkGet(prendaIds)).filter((p) => p !== undefined)
+    // por ejemplo, un plan cuyas prendas ya se eliminaron: no deja un registro vacío en el historial
+    if (prendas.length === 0) return
     const marcadasLavar =
       !esPasado ? prendas.filter((p) => p.estado === 'limpia' && SE_LAVA.includes(p.categoria)).map((p) => p.id) : []
     await db.usos.add({ fecha: cuando, ocasion, outfitId, prendaIds: prendas.map((p) => p.id), marcadasLavar })
@@ -222,6 +224,10 @@ export async function quitarPlan(id: number) {
 
 /** "Me lo pongo" de un plan: queda en el historial y deja de estar planeado. */
 export async function usarPlan(plan: Plan) {
-  await registrarUso({ ocasion: plan.ocasion, prendaIds: plan.prendaIds, outfitId: plan.outfitId })
-  await quitarPlan(plan.id)
+  // todo junto: con un doble toque la segunda vez ya no encuentra el plan y no registra otra vez
+  await db.transaction('rw', db.meta, db.prendas, db.outfits, db.usos, async () => {
+    if (!(await leerPlanes()).some((p) => p.id === plan.id)) return
+    await quitarPlan(plan.id)
+    await registrarUso({ ocasion: plan.ocasion, prendaIds: plan.prendaIds, outfitId: plan.outfitId })
+  })
 }

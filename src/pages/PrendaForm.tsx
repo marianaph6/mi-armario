@@ -46,6 +46,8 @@ export function PrendaForm() {
   /** fotos elegidas de una vez que faltan por registrar */
   const [cola, setCola] = useState<File[]>([])
   const [procesando, setProcesando] = useState(false)
+  // un doble toque en Guardar no crea la prenda dos veces
+  const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState<string>()
   const [categoria, setCategoria] = useState<Categoria | null>(null)
   const [subtipo, setSubtipo] = useState<string>()
@@ -129,7 +131,8 @@ export function PrendaForm() {
   const falta = !fotos ? 'Agrega una foto' : !categoria ? 'Elige el tipo de prenda' : ocasiones.length === 0 ? 'Elige al menos una ocasión' : colores.length === 0 ? 'Elige el color' : null
 
   async function guardar(yOtra: boolean) {
-    if (!fotos || !categoria || falta) return
+    if (!fotos || !categoria || falta || guardando) return
+    setGuardando(true)
     const datos = {
       ...(fotoNueva || editId === undefined ? fotos : {}),
       categoria,
@@ -147,6 +150,8 @@ export function PrendaForm() {
     } catch {
       setError('No se pudo guardar. Revisa el espacio libre del celular.')
       return
+    } finally {
+      setGuardando(false)
     }
     if (yOtra) {
       siguiente()
@@ -330,7 +335,7 @@ export function PrendaForm() {
             {editId === undefined && (
               <button
                 type="button"
-                disabled={procesando || (cola.length === 0 && !!falta)}
+                disabled={procesando || guardando || (cola.length === 0 && !!falta)}
                 onClick={() => (cola.length ? siguiente() : guardar(true))}
                 className="flex-1 rounded-full border border-tinta px-4 py-3.5 font-semibold disabled:opacity-40"
               >
@@ -339,7 +344,7 @@ export function PrendaForm() {
             )}
             <button
               type="button"
-              disabled={!!falta || procesando}
+              disabled={!!falta || procesando || guardando}
               onClick={() => guardar(cola.length > 0)}
               className="flex-1 rounded-full bg-acento px-4 py-3.5 font-semibold text-sobre-acento active:bg-acento-osc disabled:opacity-40"
             >

@@ -310,4 +310,26 @@ describe('sincronizarCon', () => {
       expect(nube.archivos.size).toBe(2)
     })
   })
+
+  it('lo que cambias mientras se aplica la nube sigue pendiente de subir', async () => {
+    const deNube = sinMarcarCambios(async () => {
+      await db.prendas.add(prenda('De la nube'))
+      await db.prendas.count()
+    })
+    const mia = db.prendas.add(prenda('Mía'))
+    await Promise.all([deNube, mia])
+    expect((await db.prendas.get(await mia))!.cambio).toBeGreaterThan(0)
+    expect(await pendientes()).toBe(1)
+  })
+
+  it('bajar varias fotos a la vez no las vuelve a marcar para subir', async () => {
+    const fotos = (n: string) => ({ foto: new Blob([`${n} grande`], { type: 'image/jpeg' }), miniatura: new Blob([`${n} mini`], { type: 'image/jpeg' }) })
+    for (const n of ['a', 'b', 'c', 'd', 'e']) await db.prendas.add({ ...prenda(n), ...fotos(n) })
+    await sincronizarCon(nube, 'u1')
+    await otroDispositivo()
+    await sincronizarCon(nube, 'u1')
+    const todas = await db.prendas.toArray()
+    expect(todas.every((p) => p.foto && p.miniatura && p.fotoRuta)).toBe(true)
+    expect(await pendientes()).toBe(0)
+  })
 })
