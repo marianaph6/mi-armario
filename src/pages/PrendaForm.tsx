@@ -76,7 +76,8 @@ export function PrendaForm() {
     db.prendas.get(editId).then((p) => {
       if (!vigente) return
       if (!p) return navigate('/closet', { replace: true })
-      if (p.foto && p.miniatura) setFotos({ foto: p.foto, miniatura: p.miniatura })
+      // recién llegada de la nube puede tener solo la miniatura (o ninguna, mientras baja): se muestra lo que haya
+      if (p.foto || p.miniatura) setFotos({ foto: (p.foto ?? p.miniatura)!, miniatura: (p.miniatura ?? p.foto)! })
       setCategoria(p.categoria)
       setSubtipo(p.subtipo)
       setColores(p.colores)
@@ -128,10 +129,10 @@ export function PrendaForm() {
     window.scrollTo({ top: 0 })
   }
 
-  const falta = !fotos ? 'Agrega una foto' : !categoria ? 'Elige el tipo de prenda' : ocasiones.length === 0 ? 'Elige al menos una ocasión' : colores.length === 0 ? 'Elige el color' : null
+  const falta = !fotos && editId === undefined ? 'Agrega una foto' : !categoria ? 'Elige el tipo de prenda' : ocasiones.length === 0 ? 'Elige al menos una ocasión' : colores.length === 0 ? 'Elige el color' : null
 
   async function guardar(yOtra: boolean) {
-    if (!fotos || !categoria || falta || guardando) return
+    if ((!fotos && editId === undefined) || !categoria || falta || guardando) return
     setGuardando(true)
     const datos = {
       ...(fotoNueva || editId === undefined ? fotos : {}),
