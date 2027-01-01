@@ -136,7 +136,10 @@ db.version(3)
 
 // --- Registro de cambios para la sincronización ---
 
-let aplicandoNube = false
+// transacciones de la sincronización: lo que escriben no es un cambio local. Se marca la transacción y no un
+// interruptor global, porque un interruptor también apagaba los cambios que la persona hacía mientras tanto
+// y, con varias fotos bajando a la vez, el primero en terminar lo apagaba para los demás
+const deLaNube = new WeakSet<IDBTransaction>()
 let avisar = () => {}
 
 /** Para que el motor de sincronización se entere de cada cambio local. */
@@ -145,32 +148,30 @@ export function alCambiarLocal(fn: () => void) {
 }
 
 /** Escribe sin marcar los registros como "cambio local" (lo usa la sincronización al bajar datos). */
-export async function sinMarcarCambios<T>(fn: () => Promise<T>): Promise<T> {
-  aplicandoNube = true
-  try {
-    return await fn()
-  } finally {
-    aplicandoNube = false
-  }
+export function sinMarcarCambios<T>(fn: () => Promise<T>): Promise<T> {
+  return db.transaction('rw', [...TABLAS, 'meta'], (tx) => {
+    deLaNube.add(tx.idbtrans)
+    return fn()
+  })
 }
 
 for (const t of TABLAS) {
   const tabla = db.table<Sincronizable>(t)
-  tabla.hook('creating', (_clave, obj) => {
+  tabla.hook('creating', (_clave, obj, tx) => {
     obj.uid ??= nuevoUid()
-    if (aplicandoNube) return
+    if (deLaNube.has(tx.idbtrans)) return
     obj.cambio = Date.now()
     avisar()
   })
-  tabla.hook('updating', (cambios) => {
-    if (aplicandoNube || 'cambio' in cambios) return
+  tabla.hook('updating', (cambios, _clave, _obj, tx) => {
+    if (deLaNube.has(tx.idbtrans) || 'cambio' in cambios) return
     avisar()
     // foto nueva: hay que volver a subirla
     if ('foto' in cambios || 'miniatura' in cambios) return { cambio: Date.now(), fotoRuta: undefined, miniRuta: undefined }
     return { cambio: Date.now() }
   })
   tabla.hook('deleting', (_clave, obj, tx) => {
-    if (aplicandoNube || !obj?.uid) return
+    if (deLaNube.has(tx.idbtrans) || !obj?.uid) return
     const uid = obj.uid
     tx.on('complete', () => {
       db.borrados.put({ tabla: t, uid }).then(avisar, () => {})

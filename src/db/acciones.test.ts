@@ -95,3 +95,17 @@ it('planear: los días pasados se descartan, se puede cambiar un plan y al usarl
   expect(await leerPlanes()).toHaveLength(1)
   expect(await db.usos.toArray()).toMatchObject([{ ocasion: 'casa', prendaIds: [blusa] }])
 })
+
+it('un doble toque en "Lo que planeé" lo registra una sola vez', async () => {
+  const blusa = await prenda('superior')
+  await guardarPlan({ dia: new Date().toLocaleDateString('sv'), ocasion: 'casa', prendaIds: [blusa] })
+  const [plan] = await leerPlanes()
+  await Promise.all([usarPlan(plan), usarPlan(plan)])
+  expect(await db.usos.count()).toBe(1)
+  expect((await db.prendas.get(blusa))?.usos).toBe(1)
+})
+
+it('no deja un registro vacío si ninguna de las prendas existe', async () => {
+  await registrarUso({ ocasion: 'casa', prendaIds: [999] })
+  expect(await db.usos.count()).toBe(0)
+})

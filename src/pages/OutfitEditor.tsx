@@ -27,6 +27,8 @@ export function OutfitEditor() {
   const [favorito, setFavorito] = useState(false)
   const [verTodo, setVerTodo] = useState(false)
   const [error, setError] = useState<string>()
+  // un doble toque en Guardar no crea el outfit dos veces
+  const [guardando, setGuardando] = useState(false)
 
   useEffect(() => {
     if (editId === undefined) return
@@ -60,7 +62,8 @@ export function OutfitEditor() {
     !falta && !completo(elegidas) ? `Le falta ${tiene('superior') ? 'una prenda inferior' : tiene('inferior') ? 'una prenda superior' : 'la ropa principal'}: así no saldrá en las sugerencias de Hoy` : null
 
   async function guardar() {
-    if (!ocasion || falta) return
+    if (!ocasion || falta || guardando) return
+    setGuardando(true)
     const datos = { ocasion, prendaIds: elegidas.map((p) => p.id), nombre: nombre.trim() || undefined, favorito }
     try {
       if (editId !== undefined) await db.outfits.update(editId, datos)
@@ -68,6 +71,7 @@ export function OutfitEditor() {
       volver()
     } catch {
       setError('No se pudo guardar el outfit.')
+      setGuardando(false)
     }
   }
 
@@ -152,7 +156,7 @@ export function OutfitEditor() {
           {(error || falta || incompleto) && <p className={`mb-2 text-center text-sm ${error ? 'text-red-700' : incompleto && !falta ? 'font-medium text-acento-osc' : 'text-suave'}`}>{error ?? falta ?? incompleto}</p>}
           <button
             type="button"
-            disabled={!!falta}
+            disabled={!!falta || guardando}
             onClick={guardar}
             className="w-full rounded-full bg-acento px-4 py-3.5 font-semibold text-sobre-acento active:bg-acento-osc disabled:opacity-40"
           >

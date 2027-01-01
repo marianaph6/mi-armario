@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Chips } from '../components/Chips'
 import { Collage } from '../components/Collage'
@@ -96,9 +96,13 @@ export function Hoy() {
     (a, b) => Number(tieneSucias(a)) - Number(tieneSucias(b)) || (a.ultimoUso?.getTime() ?? 0) - (b.ultimoUso?.getTime() ?? 0),
   )
 
+  // se bloquea al instante (no al volver a dibujar): un doble toque no lo registra dos veces
+  const registrando = useRef(false)
   async function meLoPongo(o: Outfit) {
-    await registrarUso({ ocasion: o.ocasion, prendaIds: o.prendaIds, outfitId: o.id })
+    if (registrando.current) return
+    registrando.current = true
     setRecien(o.id)
+    await registrarUso({ ocasion: o.ocasion, prendaIds: o.prendaIds, outfitId: o.id }).finally(() => (registrando.current = false))
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
