@@ -34,6 +34,12 @@ iniciarSync()
 revisarLavado().catch(() => {})
 document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && revisarLavado().catch(() => {}))
 
+// la app puede quedar abierta de un día para otro: si vuelves a Hoy otro día, se recarga para mostrar el día de hoy
+const diaAbierta = new Date().toDateString()
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && new Date().toDateString() !== diaAbierta && /^(#\/?)?(hoy)?(\?|$)/.test(location.hash)) location.reload()
+})
+
 leerEnlaceDeCorreo().finally(() =>
   createRoot(document.getElementById('root')!).render(
     <StrictMode>

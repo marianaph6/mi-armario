@@ -1,4 +1,5 @@
 import JSZip from 'jszip'
+import type { Plan } from '../db/acciones'
 import { TABLAS, db, type Deseo, type Outfit, type Prenda, type RegistroUso, type Sincronizable } from '../db/schema'
 
 const APP = 'mi-armario'
@@ -15,6 +16,8 @@ interface Datos {
   outfits: (SinFotos<Outfit, 'fotoLook'> & { conFoto?: boolean })[]
   usos: RegistroUso[]
   deseos: (SinFotos<Deseo, 'foto'> & { conFoto?: boolean })[]
+  /** los planes no van a la nube: la copia es la única forma de pasarlos a otro celular */
+  planes?: Plan[]
 }
 
 const ruta = {
@@ -26,7 +29,7 @@ const ruta = {
 
 /** Empaqueta todo (datos + fotos) en un archivo .zip. */
 export async function crearRespaldo(): Promise<File> {
-  const [prendas, outfits, usos, deseos] = await Promise.all([db.prendas.toArray(), db.outfits.toArray(), db.usos.toArray(), db.deseos.toArray()])
+  const [prendas, outfits, usos, deseos, planes] = await Promise.all([db.prendas.toArray(), db.outfits.toArray(), db.usos.toArray(), db.deseos.toArray(), db.meta.get('planes')])
   const zip = new JSZip()
   const datos: Datos = {
     app: APP,
@@ -46,6 +49,7 @@ export async function crearRespaldo(): Promise<File> {
       if (foto) zip.file(ruta.deseo(resto.id), foto)
       return { ...resto, conFoto: !!foto }
     }),
+    planes: (planes?.valor as Plan[] | undefined) ?? [],
   }
   zip.file('datos.json', JSON.stringify(datos))
   const blob = await zip.generateAsync({ type: 'blob', compression: 'STORE' })
@@ -87,7 +91,7 @@ export async function restaurarRespaldo(archivo: Blob): Promise<{ prendas: numbe
   const deseos: Deseo[] = []
   for (const { conFoto, ...d } of datos.deseos ?? []) deseos.push({ ...d, foto: conFoto ? await imagen(ruta.deseo(d.id)) : undefined })
 
-  await db.transaction('rw', ['prendas', 'outfits', 'usos', 'deseos', 'borrados'], async () => {
+  await db.transaction('rw', ['prendas', 'outfits', 'usos', 'deseos', 'borrados', 'meta'], async () => {
     // lo que se reemplaza también se borra en la nube (si la copia trae los mismos registros, vuelven a subir)
     for (const t of TABLAS) {
       const uids = (await db.table<Sincronizable>(t).toArray()).flatMap((r) => (r.uid ? [r.uid] : []))
@@ -98,6 +102,8 @@ export async function restaurarRespaldo(archivo: Blob): Promise<{ prendas: numbe
     await db.outfits.bulkAdd(outfits)
     await db.usos.bulkAdd(usos)
     await db.deseos.bulkAdd(deseos)
+    // una copia vieja no trae planes: se conservan los que hay
+    if (Array.isArray(datos.planes)) await db.meta.put({ clave: 'planes', valor: datos.planes })
   })
   return { prendas: prendas.length, outfits: outfits.length }
 }

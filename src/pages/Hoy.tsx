@@ -209,12 +209,18 @@ export function Hoy() {
         <section className="mt-8">
           <h2 className="mb-2 text-[15px] font-semibold text-tinta">Próximos días</h2>
           <ul className="divide-y divide-linea rounded-2xl bg-papel px-3">
-            {proximos.map((p) => (
+            {proximos.map((p) => {
+              // avisa a tiempo si algo de lo planeado está para lavar, arreglar…
+              const noListas = ESTADOS.slice(1)
+                .map((e) => ({ e, n: prendasDe(p.prendaIds, porId).filter((x) => x.estado === e.id).length }))
+                .filter((x) => x.n > 0)
+              return (
               <li key={p.id}>
                 <Link to={`/historial/nuevo?plan=${p.id}`} className="flex items-center gap-3 py-2.5">
                   <div className="w-24 shrink-0">
                     <p className="text-sm font-semibold">{nombreDia(p.dia)}</p>
                     <p className="text-xs text-suave">{ocasionDe(p.ocasion).label}</p>
+                    {noListas.length > 0 && <p className="text-xs font-medium text-acento-osc">⚠️ {noListas.map(({ e, n }) => `${n} ${e.corto.toLowerCase()}`).join(' · ')}</p>}
                   </div>
                   <ul className="flex min-w-0 flex-1 gap-1.5 overflow-hidden">
                     {prendasDe(p.prendaIds, porId).map((x) => (
@@ -228,7 +234,8 @@ export function Hoy() {
                   </span>
                 </Link>
               </li>
-            ))}
+              )
+            })}
           </ul>
         </section>
       )}
