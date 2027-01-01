@@ -94,7 +94,8 @@ export function RegistroPasado() {
   const colores = [...new Set(mostradas.flatMap((p) => p.colores))]
   const visibles = mostradas.filter((p) => (cat === 'todas' || p.categoria === cat) && (!color || p.colores.includes(color)))
 
-  const guardados = outfits.filter((o) => o.ocasion === ocasion)
+  // al planear salen todos tus outfits (primero los de la ocasión); al registrar, solo los de la ocasión
+  const guardados = planear ? [...outfits].sort((a, b) => Number(b.ocasion === ocasion) - Number(a.ocasion === ocasion)) : outfits.filter((o) => o.ocasion === ocasion)
   const falta = planear && (!dia || dia < hoy) ? 'Elige hoy o un día que viene' : !planear && (!dia || dia > hoy) ? 'Elige un día que ya pasó' : !ocasion ? 'Elige la ocasión' : seleccion.length === 0 ? (planear ? 'Elige qué te vas a poner' : 'Elige qué te pusiste') : null
 
   // con la versión de función, dos toques seguidos no se pisan
@@ -176,12 +177,16 @@ export function RegistroPasado() {
                     onClick={() => {
                       setSeleccion(o.prendaIds)
                       setOutfitId(o.id)
+                      setOcasion(o.ocasion)
                     }}
                     className={`block w-full rounded-xl ${outfitId === o.id ? 'ring-2 ring-acento ring-offset-2 ring-offset-fondo' : ''}`}
                   >
                     <Collage prendas={prendasDe(o.prendaIds, porId)} />
                   </button>
-                  <p className="mt-1 truncate text-center text-xs text-suave">{o.nombre || `#${o.id}`}</p>
+                  <p className="mt-1 truncate text-center text-xs text-suave">
+                    {planear && `${ocasionDe(o.ocasion).emoji} `}
+                    {o.nombre || `#${o.id}`}
+                  </p>
                 </li>
               ))}
             </ul>

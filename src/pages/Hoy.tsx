@@ -105,7 +105,13 @@ export function Hoy() {
   return (
     <>
       <header className="encabezado">
-        <p className="text-sm text-suave first-letter:uppercase">{fecha}</p>
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-sm text-suave first-letter:uppercase">{fecha}</p>
+          {/* arriba y en el encabezado fijo para que planear esté siempre a la mano */}
+          <Link to={`/historial/nuevo?planear=1&ocasion=${ocasion}`} className="shrink-0 rounded-full bg-acento-claro px-3.5 py-1.5 text-sm font-semibold text-acento-osc active:bg-linea">
+            📅 Planear outfit
+          </Link>
+        </div>
         <div className="flex items-center justify-between">
           <h1 className="font-serif text-[2.1rem] leading-tight tracking-tight">¿Qué me pongo?</h1>
           <Desplegable opciones={CLIMAS_DIA} valor={clima} onCambio={(c) => (setClima(c), guardarClima(c))} etiqueta="Cómo está el día" />
@@ -303,9 +309,6 @@ export function Hoy() {
 
           <Link to={`/outfits/nuevo?ocasion=${ocasion}&desde=hoy`} className="mt-6 block py-2 text-center text-sm font-medium text-acento">
             Crear un outfit de {ocasionDe(ocasion).label.toLowerCase()}
-          </Link>
-          <Link to={`/historial/nuevo?planear=1&ocasion=${ocasion}`} className="block py-2 text-center text-sm font-medium text-acento">
-            Planear un outfit para otro día
           </Link>
           <Link to="/historial/nuevo" className="block py-2 text-center text-sm text-suave">
             Registrar otro día
